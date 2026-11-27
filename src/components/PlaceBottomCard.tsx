@@ -39,7 +39,7 @@ export function PlaceBottomCard({
   return (
     <SlideUpCard
       variant="sheet"
-      className="pointer-events-auto z-30 rounded-t-3xl border-t-2 border-x-2 border-borde-cal bg-blanco-cal-puro px-4 pt-3 pb-4 shadow-sheet"
+      className="pointer-events-auto z-30 rounded-t-3xl border border-b-0 border-white/60 bg-white/55 px-4 pt-3 pb-4 shadow-[0_-10px_32px_rgba(21,41,69,0.18)] backdrop-blur-xl"
     >
       <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-borde-cal" aria-hidden="true" />
 

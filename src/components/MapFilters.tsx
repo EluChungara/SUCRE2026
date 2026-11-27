@@ -29,10 +29,10 @@ export function MapFilters({ activeFilter, onSelectFilter, t }: MapFiltersProps)
             type="button"
             onClick={() => onSelectFilter(id)}
             aria-pressed={isActive}
-            className={`min-h-11 shrink-0 rounded-full border-2 px-4 text-sm font-semibold shadow-card transition-colors duration-150 ${
+            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold shadow-[0_6px_18px_rgba(21,41,69,0.12)] backdrop-blur-xl transition-colors duration-150 ${
               isActive
-                ? 'border-azul-colonial bg-azul-colonial text-blanco-cal-puro'
-                : 'border-borde-cal bg-blanco-cal-puro/95 text-texto hover:border-azul-colonial'
+                ? 'border-white/50 bg-azul-colonial/90 text-blanco-cal-puro'
+                : 'border-white/60 bg-white/55 text-azul-colonial hover:bg-white/75'
             }`}
           >
             {label}

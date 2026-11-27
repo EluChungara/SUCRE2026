@@ -251,7 +251,7 @@ export function MapScreen({
                 ? t.passport.nextEvolutionChip(missingExp)
                 : t.passport.maxEvolutionChip
             }
-            className="pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-dorado/80 bg-blanco-cal-puro/95 px-3.5 text-xs font-bold tabular-nums text-azul-colonial shadow-card transition-colors duration-150 hover:bg-dorado-suave"
+            className="pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-3.5 text-xs font-bold tabular-nums text-azul-colonial shadow-[0_6px_18px_rgba(21,41,69,0.12)] backdrop-blur-xl transition-colors duration-150 hover:bg-white/75"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-dorado-texto" strokeWidth={2.4} aria-hidden="true" />
             <span>

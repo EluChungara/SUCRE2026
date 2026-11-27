@@ -41,7 +41,7 @@ export function GlassModal({
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
       onClick={onClose}
-      className={`fixed inset-0 z-50 flex justify-center bg-azul-colonial-oscuro/55 px-3 backdrop-blur-sm ${alignClass}`}
+      className={`fixed inset-0 z-50 flex justify-center bg-azul-colonial-oscuro/35 px-3 backdrop-blur-md ${alignClass}`}
     >
       <motion.div
         onClick={(event) => event.stopPropagation()}
@@ -53,7 +53,7 @@ export function GlassModal({
             ? REDUCED_MOTION_TRANSITION
             : { duration: MOTION_DURATION.card, ease: MOTION_EASE.enter }
         }
-        className={`w-full ${maxWidthClassName} rounded-3xl border-2 border-blanco-cal-puro/80 bg-blanco-cal-puro/92 p-4 shadow-sheet backdrop-blur-md`}
+        className={`w-full ${maxWidthClassName} rounded-3xl border border-white/60 bg-white/55 p-4 text-texto shadow-[0_16px_40px_rgba(21,41,69,0.22)] backdrop-blur-xl`}
       >
         {children}
       </motion.div>

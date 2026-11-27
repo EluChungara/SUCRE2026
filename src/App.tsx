@@ -235,11 +235,11 @@ function App() {
   )
 
   return (
-    <div className="flex min-h-dvh w-full justify-center bg-blanco-cal-calido font-sans text-texto">
+    <div className="sucre-glass-canvas flex min-h-dvh w-full justify-center font-sans text-texto">
       {/* Contenedor responsivo: 390px en móvil, 3 columnas (sidebar + mapa + panel detalle) en >= 768px */}
-      <div className="relative flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card md:max-w-none md:flex-row">
+      <div className="sucre-glass-canvas relative flex h-dvh w-full max-w-[390px] flex-col overflow-hidden shadow-card md:max-w-none md:flex-row">
         {/* Sidebar fijo a la izquierda en pantallas >= 768px */}
-        <aside className="hidden h-full w-64 shrink-0 border-r-2 border-borde-cal md:block lg:w-72">
+        <aside className="hidden h-full w-64 shrink-0 border-r border-white/60 bg-white/55 shadow-[4px_0_24px_rgba(31,58,95,0.08)] backdrop-blur-xl md:block lg:w-72">
           <SidebarNavContent {...sidebarProps} />
         </aside>
 
@@ -339,7 +339,7 @@ function App() {
                 />
               </div>
 
-              <aside className="h-full w-[380px] shrink-0 overflow-hidden border-l-2 border-borde-cal bg-blanco-cal lg:w-[410px]">
+              <aside className="h-full w-[380px] shrink-0 overflow-hidden border-l border-white/60 bg-white/55 shadow-[-6px_0_24px_rgba(31,58,95,0.08)] backdrop-blur-xl lg:w-[410px]">
                 <AnimatePresence mode="wait" initial={false}>
                   {desktopRightPanel}
                 </AnimatePresence>

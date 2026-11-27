@@ -62,12 +62,27 @@
   html,
   body {
     background-color: var(--color-blanco-cal);
+    background-image:
+      radial-gradient(at 12% 10%, rgba(31, 58, 95, 0.16) 0px, transparent 48%),
+      radial-gradient(at 88% 14%, rgba(201, 162, 39, 0.22) 0px, transparent 46%),
+      radial-gradient(at 82% 88%, rgba(181, 83, 45, 0.18) 0px, transparent 52%),
+      radial-gradient(at 14% 85%, rgba(31, 58, 95, 0.14) 0px, transparent 50%),
+      linear-gradient(145deg, #FBF8F3 0%, #F2E8DB 50%, #EAF0F7 100%);
+    background-attachment: fixed;
     color: var(--color-texto);
     font-family: var(--font-sans);
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  .sucre-glass-canvas {
+    background-image:
+      radial-gradient(at 10% 8%, rgba(31, 58, 95, 0.15) 0px, transparent 45%),
+      radial-gradient(at 90% 15%, rgba(201, 162, 39, 0.2) 0px, transparent 45%),
+      radial-gradient(at 85% 90%, rgba(181, 83, 45, 0.17) 0px, transparent 48%),
+      linear-gradient(145deg, rgba(250, 247, 242, 0.96) 0%, rgba(243, 234, 222, 0.94) 55%, rgba(230, 238, 247, 0.96) 100%);
   }
 
   * {

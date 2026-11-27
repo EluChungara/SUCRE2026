@@ -23,7 +23,7 @@ export function BottomNav({ activeTab, onSelectTab, t }: BottomNavProps) {
   return (
     <nav
       aria-label={t.tabs.navLabel}
-      className="z-20 shrink-0 border-t-2 border-borde-cal bg-blanco-cal-puro px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+      className="z-20 shrink-0 border-t border-white/60 bg-white/55 px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(31,58,95,0.10)] backdrop-blur-xl md:hidden"
     >
       <ul className="grid grid-cols-3 gap-2">
         {items.map(({ id, label, Icon }) => {

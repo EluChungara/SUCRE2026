@@ -10,6 +10,7 @@ import {
   Pencil,
   QrCode,
   RotateCcw,
+  Sparkles,
   X,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
@@ -84,9 +85,9 @@ export function SidebarNavContent({
   }
 
   return (
-    <div className="flex h-full flex-col bg-blanco-cal-puro text-texto">
+    <div className="flex h-full flex-col bg-white/55 text-texto backdrop-blur-xl">
       {/* Perfil de explorador */}
-      <div className="border-b-2 border-dorado/60 bg-azul-colonial p-4 text-blanco-cal-puro">
+      <div className="border-b border-white/45 bg-azul-colonial/88 p-4 text-blanco-cal-puro backdrop-blur-xl">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-dorado/80 bg-blanco-cal">
@@ -219,7 +220,7 @@ export function SidebarNavContent({
             <button
               type="button"
               onClick={() => runAndClose(onOpenHowToPlay)}
-              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-blanco-cal"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-white/70"
             >
               <HelpCircle className="h-5 w-5 shrink-0 text-azul-colonial" aria-hidden="true" />
               <span>{t.sidebar.howToPlay}</span>
@@ -229,8 +230,19 @@ export function SidebarNavContent({
           <li>
             <button
               type="button"
+              onClick={() => runAndClose(onOpenHowToPlay)}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-white/70"
+            >
+              <Sparkles className="h-5 w-5 shrink-0 text-dorado-texto" aria-hidden="true" />
+              <span>{t.sidebar.seeWelcomeAgain}</span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
               onClick={() => runAndClose(onOpenSaveBackup)}
-              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-blanco-cal"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-white/70"
             >
               <QrCode className="h-5 w-5 shrink-0 text-azul-colonial" aria-hidden="true" />
               <span>{t.sidebar.saveProgress}</span>
@@ -241,7 +253,7 @@ export function SidebarNavContent({
             <button
               type="button"
               onClick={() => runAndClose(onOpenRestoreBackup)}
-              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-blanco-cal"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-white/70"
             >
               <RotateCcw className="h-5 w-5 shrink-0 text-terracota" aria-hidden="true" />
               <span>{t.sidebar.restoreProgress}</span>
@@ -317,7 +329,7 @@ export function SidebarDrawer(props: SidebarDrawerProps) {
       aria-modal="true"
       aria-label={props.t.sidebar.menuTitle}
       onClick={props.onClose}
-      className="fixed inset-0 z-50 flex bg-azul-colonial-oscuro/55 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex bg-azul-colonial-oscuro/35 backdrop-blur-md"
     >
       <motion.aside
         onClick={(event) => event.stopPropagation()}
@@ -329,7 +341,7 @@ export function SidebarDrawer(props: SidebarDrawerProps) {
             ? REDUCED_MOTION_TRANSITION
             : { duration: MOTION_DURATION.card, ease: MOTION_EASE.enter }
         }
-        className="h-full w-72 max-w-[85vw] border-r-2 border-borde-cal shadow-sheet"
+        className="h-full w-72 max-w-[85vw] border-r border-white/60 bg-white/55 shadow-[8px_0_32px_rgba(21,41,69,0.20)] backdrop-blur-xl"
       >
         <SidebarNavContent {...props} />
       </motion.aside>

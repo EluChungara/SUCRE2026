@@ -119,7 +119,7 @@ export function PassportScreen({
   return (
     <section
       aria-labelledby="passport-title"
-      className="h-full w-full overflow-y-auto bg-blanco-cal px-4 pt-4 pb-6"
+      className="h-full w-full overflow-y-auto bg-transparent px-4 pt-4 pb-6"
     >
       <div className="flex items-center justify-between gap-2">
         <h1

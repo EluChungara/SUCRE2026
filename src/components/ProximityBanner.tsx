@@ -41,7 +41,7 @@ export function ProximityBanner({
     <SlideUpCard variant="card" className="pointer-events-auto px-3 pb-3">
       <CaptureGlow
         captured={justCaptured}
-        className="rounded-2xl border-2 border-dorado bg-blanco-cal-puro p-3.5 shadow-sheet"
+        className="rounded-2xl border border-white/60 bg-white/55 p-3.5 shadow-[0_12px_32px_rgba(21,41,69,0.18)] backdrop-blur-xl"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">

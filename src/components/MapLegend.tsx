@@ -31,7 +31,7 @@ export function MapLegend({ open, onToggle, t }: MapLegendProps) {
         title={t.legend.button}
         aria-label={t.legend.button}
         aria-expanded={open}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-borde-cal bg-blanco-cal-puro/95 px-3.5 text-xs font-bold text-azul-colonial shadow-card transition-colors duration-150 hover:border-azul-colonial"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-3.5 text-xs font-bold text-azul-colonial shadow-[0_6px_18px_rgba(21,41,69,0.12)] backdrop-blur-xl transition-colors duration-150 hover:bg-white/75"
       >
         <Layers className="h-4 w-4 shrink-0 text-terracota" strokeWidth={2.3} aria-hidden="true" />
         <span>{t.legend.button}</span>
@@ -50,7 +50,7 @@ export function MapLegend({ open, onToggle, t }: MapLegendProps) {
                 ? REDUCED_MOTION_TRANSITION
                 : { duration: MOTION_DURATION.screen, ease: MOTION_EASE.enter }
             }
-            className="mt-2 w-72 max-w-[88vw] rounded-2xl border-2 border-blanco-cal-puro/80 bg-blanco-cal-puro/95 p-3.5 shadow-sheet backdrop-blur-md"
+            className="mt-2 w-72 max-w-[88vw] rounded-2xl border border-white/60 bg-white/55 p-3.5 shadow-[0_12px_32px_rgba(21,41,69,0.18)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-sm font-bold text-azul-colonial">
