@@ -7,9 +7,8 @@ export type GeminiErrorCode =
   | 'UNKNOWN'
 
 const FALLBACK_MODELS = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
+  'gemini-flash-lite-latest',
+  'gemini-3.8-flash',
 ]
 
 export function getGeminiModel(): string {
@@ -53,6 +52,7 @@ export async function generateContentWithFallback(
   params: Omit<GenerateContentParameters, 'model'>,
 ): Promise<{ response: GenerateContentResponse; model: string }> {
   const candidates = getGeminiCandidateModels()
+  const errors: string[] = []
   let lastError: unknown
 
   for (let i = 0; i < candidates.length; i += 1) {
@@ -65,13 +65,18 @@ export async function generateContentWithFallback(
       return { response, model }
     } catch (error) {
       lastError = error
+      const msg = error instanceof Error ? error.message : String(error)
+      errors.push(`${model}: ${msg}`)
       const hasNext = i < candidates.length - 1
       if (!hasNext || !isRetryableModelError(error)) {
+        if (errors.length > 1) {
+          throw new Error(errors.join(' | '))
+        }
         throw error
       }
       console.warn(
         `[gemini] Model "${model}" unavailable, trying fallback "${candidates[i + 1]}":`,
-        error instanceof Error ? error.message : String(error),
+        msg,
       )
     }
   }
