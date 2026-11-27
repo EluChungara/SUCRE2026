@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { BookOpen, Map as MapIcon, Send, Sparkles, Ticket, WifiOff } from 'lucide-react'
+import { BookOpen, Camera, Map as MapIcon, Send, Sparkles, Ticket, WifiOff } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { places, type Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
@@ -10,6 +10,7 @@ import {
 } from '../lib/motion.ts'
 import type { MascotStage } from '../lib/progress.ts'
 import { getPlaceOpenStatus } from '../lib/schedule.ts'
+import { CaptureCamera } from './CaptureCamera.tsx'
 import { DinoMascot } from './DinoMascot.tsx'
 import { PlaceStatusBadge } from './PlaceStatusBadge.tsx'
 
@@ -61,6 +62,7 @@ export function GuideScreen({
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [inputValue, setInputValue] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const [now] = useState<Date>(() => new Date())
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
@@ -73,7 +75,7 @@ export function GuideScreen({
     })
   }, [messages, isTyping, prefersReducedMotion])
 
-  const sendQuestion = async (rawQuestion: string) => {
+  const sendQuestion = async (rawQuestion: string, placeId?: string) => {
     const trimmed = rawQuestion.trim()
     if (!trimmed || isTyping || !isOnline) {
       return
@@ -98,6 +100,7 @@ export function GuideScreen({
         body: JSON.stringify({
           question: trimmed,
           lang,
+          ...(placeId ? { placeId } : {}),
         }),
       })
 
@@ -388,6 +391,16 @@ export function GuideScreen({
         aria-label={t.guide.quickChipsLabel}
         className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto border-t border-borde-cal/70 bg-blanco-cal px-3 py-2"
       >
+        <button
+          type="button"
+          disabled={!isOnline || isTyping}
+          onClick={() => setCameraOpen(true)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-terracota bg-terracota-suave px-3.5 text-xs font-bold text-terracota-oscuro transition-colors duration-150 hover:bg-terracota hover:text-blanco-cal-puro disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Camera className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+          <span>{t.camera.askWhatPlaceButton}</span>
+        </button>
+
         {t.guide.quickChips.map((chip) => (
           <button
             key={chip}
@@ -427,6 +440,22 @@ export function GuideScreen({
           <Send className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
         </button>
       </form>
+
+      {cameraOpen && (
+        <CaptureCamera
+          mode="identify"
+          lang={lang}
+          t={t}
+          onClose={() => setCameraOpen(false)}
+          onIdentifySuccess={(place) => {
+            setCameraOpen(false)
+            void sendQuestion(
+              t.camera.askWhatPlacePrompt(place.content[lang].name),
+              place.id,
+            )
+          }}
+        />
+      )}
     </section>
   )
 }

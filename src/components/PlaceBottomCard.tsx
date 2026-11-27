@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, Navigation, Sparkles, Ticket, X } from 'lucide-react'
+import { BookOpen, Camera, CheckCircle2, Navigation, Sparkles, Ticket, X } from 'lucide-react'
 import type { Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import type { PlaceOpenStatus } from '../lib/schedule.ts'
@@ -13,6 +13,7 @@ interface PlaceBottomCardProps {
   t: I18nDictionary
   onClose: () => void
   onViewStory: (place: Place) => void
+  onOpenCameraCapture: (place: Place) => void
   onSimulateArrival: (place: Place) => void
 }
 
@@ -24,6 +25,7 @@ export function PlaceBottomCard({
   t,
   onClose,
   onViewStory,
+  onOpenCameraCapture,
   onSimulateArrival,
 }: PlaceBottomCardProps) {
   const localized = place.content[lang]
@@ -90,13 +92,22 @@ export function PlaceBottomCard({
 
         <button
           type="button"
-          onClick={() => onSimulateArrival(place)}
+          onClick={() => onOpenCameraCapture(place)}
           className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-terracota px-3 text-sm font-semibold text-blanco-cal-puro shadow-cta transition-[transform,background-color] duration-150 hover:bg-terracota-oscuro active:translate-y-0.5"
         >
-          <Navigation className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-          <span>{t.placeCard.simulateArrival}</span>
+          <Camera className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          <span>{t.placeCard.capture}</span>
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => onSimulateArrival(place)}
+        className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-borde-cal bg-blanco-cal px-3 text-xs font-semibold text-texto-secundario transition-colors duration-150 hover:border-azul-colonial hover:text-azul-colonial"
+      >
+        <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+        <span>{t.placeCard.simulateArrival}</span>
+      </button>
     </SlideUpCard>
   )
 }

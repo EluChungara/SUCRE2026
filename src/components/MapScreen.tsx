@@ -14,6 +14,7 @@ import {
 } from '../lib/progress.ts'
 import { getPlaceOpenStatus, type PlaceOpenStatus } from '../lib/schedule.ts'
 import { MapFilters } from './MapFilters.tsx'
+import { CaptureCamera } from './CaptureCamera.tsx'
 import { PlaceBottomCard } from './PlaceBottomCard.tsx'
 import { ProximityBanner } from './ProximityBanner.tsx'
 
@@ -106,6 +107,8 @@ export function MapScreen({
   const [simulatedMatch, setSimulatedMatch] = useState<ProximityMatch | null>(null)
   const [dismissedGpsPlaceId, setDismissedGpsPlaceId] = useState<string | null>(null)
   const [captureResult, setCaptureResult] = useState<CaptureResult | null>(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [cameraProximity, setCameraProximity] = useState<ProximityMatch | null>(null)
   const [now, setNow] = useState<Date>(() => new Date())
 
   const gpsMatch = useProximity(places)
@@ -154,8 +157,19 @@ export function MapScreen({
     if (!activeProximityMatch) {
       return
     }
-    const result = onCapturePlace(activeProximityMatch.place)
-    setCaptureResult(result)
+    setCameraProximity(activeProximityMatch)
+    setCameraOpen(true)
+  }
+
+  const handleOpenCameraFromCard = (place: Place) => {
+    const matched =
+      activeProximityMatch && activeProximityMatch.place.id === place.id
+        ? activeProximityMatch
+        : gpsMatch && gpsMatch.place.id === place.id
+          ? gpsMatch
+          : null
+    setCameraProximity(matched)
+    setCameraOpen(true)
   }
 
   return (
@@ -254,11 +268,31 @@ export function MapScreen({
               t={t}
               onClose={() => setSelectedPlaceId(null)}
               onViewStory={onOpenPlaceDetail}
+              onOpenCameraCapture={handleOpenCameraFromCard}
               onSimulateArrival={handleSimulateArrival}
             />
           )}
         </AnimatePresence>
       </div>
+
+      {cameraOpen && (
+        <CaptureCamera
+          mode="capture"
+          lang={lang}
+          t={t}
+          proximityMatch={cameraProximity ?? activeProximityMatch}
+          onClose={() => {
+            setCameraOpen(false)
+            setCameraProximity(null)
+          }}
+          onCapturePlace={(place) => {
+            const res = onCapturePlace(place)
+            setCaptureResult(res)
+            return res
+          }}
+          onOpenPlaceDetail={onOpenPlaceDetail}
+        />
+      )}
     </section>
   )
 }

@@ -34,7 +34,29 @@ export interface I18nDictionary {
     expLabel: (exp: number) => string
     capturedBadge: string
     viewStory: string
+    capture: string
     simulateArrival: string
+  }
+  camera: {
+    captureTitle: string
+    captureSubtitle: string
+    identifyTitle: string
+    identifySubtitle: string
+    close: string
+    choosePhoto: string
+    retakePhoto: string
+    privacyHint: string
+    previewAlt: string
+    scanning: string
+    sourceLocal: string
+    sourceGemini: string
+    sourceNoAi: string
+    notSureTitle: string
+    notSureHint: string
+    captureByProximity: (placeName: string, meters: number) => string
+    loadError: string
+    askWhatPlaceButton: string
+    askWhatPlacePrompt: (placeName: string) => string
   }
   proximity: {
     bannerTitle: (distanceMeters: number, placeName: string) => string
@@ -160,7 +182,31 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expLabel: (exp) => `+${exp} EXP`,
       capturedBadge: 'Capturado',
       viewStory: 'Ver historia',
+      capture: 'Capturar',
       simulateArrival: 'Simular llegada',
+    },
+    camera: {
+      captureTitle: 'Capturar lugar con cámara',
+      captureSubtitle: 'Toma una foto o elige de tu galería para reconocer la fachada',
+      identifyTitle: '¿Qué lugar es este?',
+      identifySubtitle: 'Sube una foto para que Lazari lo identifique',
+      close: 'Cerrar cámara',
+      choosePhoto: 'Abrir cámara o galería',
+      retakePhoto: 'Probar otra foto',
+      privacyHint: 'Tu foto no se guarda en ningún servidor',
+      previewAlt: 'Foto seleccionada del lugar',
+      scanning: 'Escaneando fachada…',
+      sourceLocal: 'IA local',
+      sourceGemini: 'Gemini',
+      sourceNoAi: 'Sin IA',
+      notSureTitle: 'No estamos seguros del lugar',
+      notSureHint:
+        'Intenta con otra foto más clara de la fachada o usa la captura por cercanía si estás a menos de 60 m.',
+      captureByProximity: (placeName, meters) =>
+        `Capturar ${placeName} a ${meters} m (Sin IA)`,
+      loadError: 'No pudimos leer esa imagen. Intenta con otra foto.',
+      askWhatPlaceButton: '¿Qué lugar es este?',
+      askWhatPlacePrompt: (placeName) => `¿Qué lugar es este? (${placeName})`,
     },
     proximity: {
       bannerTitle: (distanceMeters, placeName) =>
@@ -319,7 +365,31 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expLabel: (exp) => `+${exp} EXP`,
       capturedBadge: 'Captured',
       viewStory: 'View story',
+      capture: 'Capture',
       simulateArrival: 'Simulate arrival',
+    },
+    camera: {
+      captureTitle: 'Capture place with camera',
+      captureSubtitle: 'Take a photo or pick from gallery to recognize the landmark',
+      identifyTitle: 'What place is this?',
+      identifySubtitle: 'Pick a photo so Lazari can identify it',
+      close: 'Close camera',
+      choosePhoto: 'Open camera or gallery',
+      retakePhoto: 'Try another photo',
+      privacyHint: 'Your photo is never stored on any server',
+      previewAlt: 'Selected landmark photo',
+      scanning: 'Scanning facade…',
+      sourceLocal: 'Local AI',
+      sourceGemini: 'Gemini',
+      sourceNoAi: 'No AI',
+      notSureTitle: 'Not sure which place this is',
+      notSureHint:
+        'Try a clearer photo of the facade, or use proximity capture if you are within 60 m.',
+      captureByProximity: (placeName, meters) =>
+        `Capture ${placeName} at ${meters} m (No AI)`,
+      loadError: 'Could not read that image. Please try another photo.',
+      askWhatPlaceButton: 'What place is this?',
+      askWhatPlacePrompt: (placeName) => `What place is this? (${placeName})`,
     },
     proximity: {
       bannerTitle: (distanceMeters, placeName) =>
