@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   Info,
   Lightbulb,
@@ -52,7 +54,15 @@ export function PlaceDetail({
   const [ttsState, setTtsState] = useState<TtsState>('idle')
   const [selectedEntity, setSelectedEntity] = useState<PlaceEntity | null>(null)
   const [now, setNow] = useState<Date>(() => new Date())
+  const galleryRef = useRef<HTMLDivElement | null>(null)
   const ttsSupported = isTtsSupported()
+
+  const scrollGallery = (direction: -1 | 1) => {
+    galleryRef.current?.scrollBy({
+      left: direction * 320,
+      behavior: 'smooth',
+    })
+  }
 
   const localized = place.content[lang]
   const status = getPlaceOpenStatus(place, now)
@@ -151,37 +161,63 @@ export function PlaceDetail({
 
           {/* Carrusel deslizable de imágenes verificadas en la cabecera */}
           {galleryImages.length > 0 && (
-            <div
-              role="region"
-              aria-label={t.placeDetail.photosGalleryLabel}
-              className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1"
-            >
-              {galleryImages.map((img) => (
-                <figure
-                  key={img.url}
-                  className="w-full shrink-0 snap-center overflow-hidden rounded-2xl border-2 border-dorado/50 bg-azul-colonial-oscuro"
-                >
-                  <div className="aspect-[16/10] w-full bg-azul-colonial-oscuro">
-                    <ImageWithSkeleton
-                      src={img.url}
-                      alt={img.alt[lang]}
-                      skeletonClassName="bg-azul-colonial-oscuro"
-                    />
-                  </div>
-                  <figcaption className="px-3 py-1.5 text-[11px] leading-snug text-blanco-cal/90">
-                    {t.placeDetail.photoCreditPrefix}{' '}
-                    <a
-                      href={img.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-dorado-brillo underline underline-offset-2"
-                    >
-                      {img.credit}
-                    </a>{' '}
-                    ({img.license})
-                  </figcaption>
-                </figure>
-              ))}
+            <div className="relative mt-4">
+              <div
+                ref={galleryRef}
+                role="region"
+                aria-label={t.placeDetail.photosGalleryLabel}
+                className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1"
+              >
+                {galleryImages.map((img) => (
+                  <figure
+                    key={img.url}
+                    className="w-full shrink-0 snap-center overflow-hidden rounded-2xl border-2 border-dorado/50 bg-azul-colonial-oscuro"
+                  >
+                    <div className="aspect-[16/10] w-full bg-azul-colonial-oscuro">
+                      <ImageWithSkeleton
+                        src={img.url}
+                        alt={img.alt[lang]}
+                        skeletonClassName="bg-azul-colonial-oscuro"
+                      />
+                    </div>
+                    <figcaption className="px-3 py-1.5 text-[11px] leading-snug text-blanco-cal/90">
+                      {t.placeDetail.photoCreditPrefix}{' '}
+                      <a
+                        href={img.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-dorado-brillo underline underline-offset-2"
+                      >
+                        {img.credit}
+                      </a>{' '}
+                      ({img.license})
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+
+              {galleryImages.length > 1 && (
+                <div className="mt-2 hidden justify-end gap-1.5 md:flex">
+                  <button
+                    type="button"
+                    onClick={() => scrollGallery(-1)}
+                    title={t.onboarding.back}
+                    aria-label={t.onboarding.back}
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-azul-colonial-oscuro text-blanco-cal-puro"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollGallery(1)}
+                    title={t.onboarding.next}
+                    aria-label={t.onboarding.next}
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-azul-colonial-oscuro text-blanco-cal-puro"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </header>

@@ -10,7 +10,7 @@ import { MapScreen } from './components/MapScreen.tsx'
 import { OnboardingModal } from './components/OnboardingModal.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
 import { PlaceDetail } from './components/PlaceDetail.tsx'
-import { SidebarDrawer } from './components/SidebarNav.tsx'
+import { SidebarDrawer, SidebarNavContent } from './components/SidebarNav.tsx'
 import { SourcesScreen } from './components/SourcesScreen.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
@@ -124,6 +124,40 @@ function App() {
     setFocusedMapPlaceId(null)
   }, [])
 
+  const handleOpenDinos = () => {
+    handleSelectTab('passport')
+    window.setTimeout(() => {
+      document
+        .getElementById('dinos-cal-orcko-section')
+        ?.scrollIntoView({ behavior: 'smooth' })
+    }, 150)
+  }
+
+  const sidebarProps = {
+    lang,
+    onChangeLang: setLang,
+    t,
+    profile,
+    progress,
+    activeTab,
+    isSourcesOpen: showSources,
+    canInstall: canPromptInstall,
+    installed,
+    onSelectTab: handleSelectTab,
+    onOpenDinos: handleOpenDinos,
+    onOpenDailyFact: () => setShowDailyFact(true),
+    onOpenSources: () => setShowSources(true),
+    onOpenHowToPlay: () => {
+      setOnboardingStep(0)
+      setShowOnboarding(true)
+    },
+    onOpenEditProfile: () => {
+      setOnboardingStep(3)
+      setShowOnboarding(true)
+    },
+    onInstallApp: triggerInstall,
+  }
+
   if (evalMode) {
     return (
       <EvalScreen
@@ -137,46 +171,145 @@ function App() {
     )
   }
 
+  const desktopRightPanel = showSources ? (
+    <ScreenTransition key="desk-sources" className="h-full w-full">
+      <SourcesScreen
+        lang={lang}
+        t={t}
+        onBack={() => setShowSources(false)}
+      />
+    </ScreenTransition>
+  ) : detailPlace ? (
+    <ScreenTransition key={`desk-detail-${detailPlace.id}`} className="h-full w-full">
+      <PlaceDetail
+        key={`desk-${detailPlace.id}-${lang}`}
+        place={detailPlace}
+        lang={lang}
+        t={t}
+        onBack={() => setDetailPlaceId(null)}
+        onOpenSources={() => setShowSources(true)}
+      />
+    </ScreenTransition>
+  ) : activeTab === 'guide' ? (
+    <ScreenTransition key="desk-guide" className="h-full w-full">
+      <GuideScreen
+        lang={lang}
+        t={t}
+        mascotStage={mascotStage}
+        lazariColor={profile.lazariColor}
+        onOpenPlaceDetail={handleOpenPlaceDetail}
+        onGoToMap={() => handleSelectTab('map')}
+      />
+    </ScreenTransition>
+  ) : (
+    <ScreenTransition key="desk-passport" className="h-full w-full">
+      <PassportScreen
+        progress={progress}
+        lang={lang}
+        t={t}
+        lazariColor={profile.lazariColor}
+        explorerNickname={profile.nickname}
+        levelUpActive={pendingLevelUpAnim}
+        recentlyUnlockedBadges={recentUnlockedBadges}
+        onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
+        onSelectPlace={handleOpenPlaceDetail}
+      />
+    </ScreenTransition>
+  )
+
   return (
     <div className="flex min-h-dvh w-full justify-center bg-blanco-cal-calido font-sans text-texto">
-      <div className="relative flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card">
-        <TopBar
-          lang={lang}
-          onChangeLang={setLang}
-          isSourcesOpen={showSources}
-          isOnline={isOnline}
-          onOpenMenu={() => setMenuOpen(true)}
-          onToggleSources={() => setShowSources((prev) => !prev)}
-          onOpenDailyFact={() => setShowDailyFact(true)}
-          t={t}
-        />
+      {/* Contenedor responsivo: 390px en móvil, 3 columnas (sidebar + mapa + panel detalle) en >= 768px */}
+      <div className="relative flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card md:max-w-none md:flex-row">
+        {/* Sidebar fijo a la izquierda en pantallas >= 768px */}
+        <aside className="hidden h-full w-64 shrink-0 border-r-2 border-borde-cal md:block lg:w-72">
+          <SidebarNavContent {...sidebarProps} />
+        </aside>
 
-        <main className="relative min-h-0 flex-1 overflow-hidden">
-          <AnimatePresence mode="wait" initial={false}>
-            {showSources ? (
-              <ScreenTransition key="sources" className="h-full w-full">
-                <SourcesScreen
-                  lang={lang}
-                  t={t}
-                  onBack={() => setShowSources(false)}
-                />
-              </ScreenTransition>
-            ) : detailPlace ? (
-              <ScreenTransition
-                key={`detail-${detailPlace.id}`}
-                className="h-full w-full"
-              >
-                <PlaceDetail
-                  key={`${detailPlace.id}-${lang}`}
-                  place={detailPlace}
-                  lang={lang}
-                  t={t}
-                  onBack={() => setDetailPlaceId(null)}
-                  onOpenSources={() => setShowSources(true)}
-                />
-              </ScreenTransition>
-            ) : activeTab === 'map' ? (
-              <ScreenTransition key="map" className="h-full w-full">
+        {/* Columna principal (cabecera + contenido móvil o mapa central en escritorio) */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <TopBar
+            lang={lang}
+            onChangeLang={setLang}
+            isSourcesOpen={showSources}
+            isOnline={isOnline}
+            onOpenMenu={() => setMenuOpen(true)}
+            onToggleSources={() => setShowSources((prev) => !prev)}
+            onOpenDailyFact={() => setShowDailyFact(true)}
+            t={t}
+          />
+
+          <div className="relative flex min-h-0 flex-1 overflow-hidden">
+            {/* Móvil (< 768px): vistas conmutables por pestaña */}
+            <main className="relative h-full w-full overflow-hidden md:hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                {showSources ? (
+                  <ScreenTransition key="sources" className="h-full w-full">
+                    <SourcesScreen
+                      lang={lang}
+                      t={t}
+                      onBack={() => setShowSources(false)}
+                    />
+                  </ScreenTransition>
+                ) : detailPlace ? (
+                  <ScreenTransition
+                    key={`detail-${detailPlace.id}`}
+                    className="h-full w-full"
+                  >
+                    <PlaceDetail
+                      key={`${detailPlace.id}-${lang}`}
+                      place={detailPlace}
+                      lang={lang}
+                      t={t}
+                      onBack={() => setDetailPlaceId(null)}
+                      onOpenSources={() => setShowSources(true)}
+                    />
+                  </ScreenTransition>
+                ) : activeTab === 'map' ? (
+                  <ScreenTransition key="map" className="h-full w-full">
+                    <MapScreen
+                      lang={lang}
+                      t={t}
+                      progress={progress}
+                      focusedPlaceId={focusedMapPlaceId}
+                      onConsumeFocusedPlace={handleConsumeFocusedPlace}
+                      onCapturePlace={handleCapturePlace}
+                      onOpenPlaceDetail={handleOpenPlaceDetail}
+                      onOpenPassport={() => handleSelectTab('passport')}
+                    />
+                  </ScreenTransition>
+                ) : activeTab === 'guide' ? (
+                  <ScreenTransition key="guide" className="h-full w-full">
+                    <GuideScreen
+                      lang={lang}
+                      t={t}
+                      mascotStage={mascotStage}
+                      lazariColor={profile.lazariColor}
+                      onOpenPlaceDetail={handleOpenPlaceDetail}
+                      onGoToMap={() => handleSelectTab('map')}
+                    />
+                  </ScreenTransition>
+                ) : (
+                  <ScreenTransition key="passport" className="h-full w-full">
+                    <PassportScreen
+                      progress={progress}
+                      lang={lang}
+                      t={t}
+                      lazariColor={profile.lazariColor}
+                      explorerNickname={profile.nickname}
+                      levelUpActive={pendingLevelUpAnim}
+                      recentlyUnlockedBadges={recentUnlockedBadges}
+                      onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
+                      onSelectPlace={handleOpenPlaceDetail}
+                    />
+                  </ScreenTransition>
+                )}
+              </AnimatePresence>
+            </main>
+
+            {/* Escritorio (>= 768px): mapa grande al centro + panel de detalle a la derecha */}
+            <div className="hidden min-h-0 flex-1 overflow-hidden md:flex">
+              <div className="relative h-full min-w-0 flex-1 overflow-hidden">
                 <MapScreen
                   lang={lang}
                   t={t}
@@ -187,119 +320,69 @@ function App() {
                   onOpenPlaceDetail={handleOpenPlaceDetail}
                   onOpenPassport={() => handleSelectTab('passport')}
                 />
-              </ScreenTransition>
-            ) : activeTab === 'guide' ? (
-              <ScreenTransition key="guide" className="h-full w-full">
-                <GuideScreen
-                  lang={lang}
-                  t={t}
-                  mascotStage={mascotStage}
-                  lazariColor={profile.lazariColor}
-                  onOpenPlaceDetail={handleOpenPlaceDetail}
-                  onGoToMap={() => handleSelectTab('map')}
-                />
-              </ScreenTransition>
-            ) : (
-              <ScreenTransition key="passport" className="h-full w-full">
-                <PassportScreen
-                  progress={progress}
-                  lang={lang}
-                  t={t}
-                  lazariColor={profile.lazariColor}
-                  explorerNickname={profile.nickname}
-                  levelUpActive={pendingLevelUpAnim}
-                  recentlyUnlockedBadges={recentUnlockedBadges}
-                  onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
-                  onSelectPlace={handleOpenPlaceDetail}
-                />
-              </ScreenTransition>
-            )}
-          </AnimatePresence>
+              </div>
 
-          <ConfettiBurst triggerKey={confettiKey} />
+              <aside className="h-full w-[380px] shrink-0 overflow-hidden border-l-2 border-borde-cal bg-blanco-cal lg:w-[410px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  {desktopRightPanel}
+                </AnimatePresence>
+              </aside>
+            </div>
+          </div>
 
-          <AnimatePresence>
-            {menuOpen && (
-              <SidebarDrawer
-                lang={lang}
-                onChangeLang={setLang}
-                t={t}
-                profile={profile}
-                progress={progress}
-                activeTab={activeTab}
-                isSourcesOpen={showSources}
-                canInstall={canPromptInstall}
-                installed={installed}
-                onSelectTab={handleSelectTab}
-                onOpenDinos={() => {
-                  handleSelectTab('passport')
-                  window.setTimeout(() => {
-                    document
-                      .getElementById('dinos-cal-orcko-section')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }, 150)
-                }}
-                onOpenDailyFact={() => setShowDailyFact(true)}
-                onOpenSources={() => setShowSources(true)}
-                onOpenHowToPlay={() => {
-                  setOnboardingStep(0)
-                  setShowOnboarding(true)
-                }}
-                onOpenEditProfile={() => {
-                  setOnboardingStep(3)
-                  setShowOnboarding(true)
-                }}
-                onInstallApp={triggerInstall}
-                onClose={() => setMenuOpen(false)}
-              />
-            )}
-          </AnimatePresence>
+          <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} t={t} />
+        </div>
 
-          <AnimatePresence>
-            {showOnboarding && (
-              <OnboardingModal
-                key={`onboard-${onboardingStep}`}
-                initialProfile={profile}
-                initialStep={onboardingStep}
-                t={t}
-                onComplete={handleSaveProfile}
-                onClose={
-                  profile.onboardingDone
-                    ? () => setShowOnboarding(false)
-                    : undefined
-                }
-              />
-            )}
-          </AnimatePresence>
+        <ConfettiBurst triggerKey={confettiKey} />
 
-          <AnimatePresence>
-            {!showOnboarding && showDailyFact && (
-              <DailyFactBanner
-                fact={dailyFact}
-                lang={lang}
-                t={t}
-                mascotStage={mascotStage}
-                lazariColor={profile.lazariColor}
-                onVisitPlace={handleVisitDailyFactPlace}
-                onDismiss={handleDismissDailyFact}
-              />
-            )}
-          </AnimatePresence>
+        <AnimatePresence>
+          {menuOpen && (
+            <SidebarDrawer {...sidebarProps} onClose={() => setMenuOpen(false)} />
+          )}
+        </AnimatePresence>
 
-          <AnimatePresence>
-            {revealedBadge && (
-              <DinoRevealModal
-                badgeId={revealedBadge}
-                lang={lang}
-                t={t}
-                onClose={() => setRevealedBadge(null)}
-                onOpenPassport={() => handleSelectTab('passport')}
-              />
-            )}
-          </AnimatePresence>
-        </main>
+        <AnimatePresence>
+          {showOnboarding && (
+            <OnboardingModal
+              key={`onboard-${onboardingStep}`}
+              initialProfile={profile}
+              initialStep={onboardingStep}
+              t={t}
+              onComplete={handleSaveProfile}
+              onClose={
+                profile.onboardingDone
+                  ? () => setShowOnboarding(false)
+                  : undefined
+              }
+            />
+          )}
+        </AnimatePresence>
 
-        <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} t={t} />
+        <AnimatePresence>
+          {!showOnboarding && showDailyFact && (
+            <DailyFactBanner
+              fact={dailyFact}
+              lang={lang}
+              t={t}
+              mascotStage={mascotStage}
+              lazariColor={profile.lazariColor}
+              onVisitPlace={handleVisitDailyFactPlace}
+              onDismiss={handleDismissDailyFact}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {revealedBadge && (
+            <DinoRevealModal
+              badgeId={revealedBadge}
+              lang={lang}
+              t={t}
+              onClose={() => setRevealedBadge(null)}
+              onOpenPassport={() => handleSelectTab('passport')}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

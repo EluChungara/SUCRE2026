@@ -1,6 +1,9 @@
+import { useRef } from 'react'
 import {
   Award,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Landmark,
   Lock,
   Sparkles,
@@ -97,7 +100,15 @@ export function PassportScreen({
   onSelectPlace,
 }: PassportScreenProps) {
   const prefersReducedMotion = useReducedMotion()
+  const evolutionRailRef = useRef<HTMLOListElement | null>(null)
   const levelInfo = getLevelProgress(progress.exp)
+
+  const scrollEvolution = (direction: -1 | 1) => {
+    evolutionRailRef.current?.scrollBy({
+      left: direction * 196,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
+  }
   const stageName = t.passport.mascotStages[levelInfo.stage]
   const stageSubtitle = lazariMascot.stages[levelInfo.stage][lang].subtitle
   const siteInfo = calOrckoSite.content[lang]
@@ -203,18 +214,44 @@ export function PassportScreen({
 
         {/* Tu camino de evolución (línea horizontal deslizable de Lazari) */}
         <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
-          <div className="flex items-center gap-2">
-            <Sparkles
-              className="h-5 w-5 shrink-0 text-dorado-texto"
-              strokeWidth={2.3}
-              aria-hidden="true"
-            />
-            <h2 className="font-display text-lg font-bold text-texto">
-              {t.passport.evolutionPathTitle}
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles
+                className="h-5 w-5 shrink-0 text-dorado-texto"
+                strokeWidth={2.3}
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-lg font-bold text-texto">
+                {t.passport.evolutionPathTitle}
+              </h2>
+            </div>
+
+            <div className="hidden items-center gap-1 md:flex">
+              <button
+                type="button"
+                onClick={() => scrollEvolution(-1)}
+                title={t.onboarding.back}
+                aria-label={t.onboarding.back}
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal text-azul-colonial hover:border-azul-colonial"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollEvolution(1)}
+                title={t.onboarding.next}
+                aria-label={t.onboarding.next}
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal text-azul-colonial hover:border-azul-colonial"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <ol className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+          <ol
+            ref={evolutionRailRef}
+            className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1"
+          >
             {EVOLUTION_STAGES.map(({ stage, level, requiredExp }) => {
               const isCurrent = levelInfo.level === level
               const isLocked = progress.exp < requiredExp

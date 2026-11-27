@@ -93,6 +93,18 @@ function MapFocusController({ focusPlace }: { focusPlace: Place | null }) {
   const map = useMap()
 
   useEffect(() => {
+    const container = map.getContainer()
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize()
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [map])
+
+  useEffect(() => {
     if (focusPlace) {
       map.setView([focusPlace.lat, focusPlace.lng], 16, { animate: true })
     }
