@@ -5,7 +5,7 @@ import { getPlaceOpenStatus } from '../lib/schedule.js'
 import {
   classifyGeminiError,
   createGeminiClient,
-  getGeminiModel,
+  generateContentWithFallback,
 } from './geminiConfig.js'
 
 export type ChatLang = 'es' | 'en'
@@ -363,10 +363,8 @@ export async function generateGuideAnswer({
   const contextText = buildDeterministicContext(bundle, lang, now)
 
   const ai = createGeminiClient(apiKey)
-  const model = getGeminiModel()
 
-  const response = await ai.models.generateContent({
-    model,
+  const { response } = await generateContentWithFallback(ai, {
     contents: `CONTEXTO:\n${contextText}\n\nPREGUNTA DEL USUARIO:\n${question}`,
     config: {
       systemInstruction: buildSystemInstruction(lang),

@@ -3,7 +3,7 @@ import { places } from '../data/places.js'
 import {
   classifyGeminiError,
   createGeminiClient,
-  getGeminiModel,
+  generateContentWithFallback,
 } from './geminiConfig.js'
 
 export interface RecognizeRequestBody {
@@ -55,10 +55,8 @@ export async function recognizeImageWithGemini(
 
   const cleanBase64 = input.imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
   const ai = createGeminiClient(apiKey)
-  const model = getGeminiModel()
 
-  const response = await ai.models.generateContent({
-    model,
+  const { response } = await generateContentWithFallback(ai, {
     contents: [
       {
         inlineData: {

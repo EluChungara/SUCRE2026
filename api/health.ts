@@ -1,4 +1,8 @@
-import { createGeminiClient, getGeminiModel } from '../src/server/geminiConfig.js'
+import {
+  createGeminiClient,
+  generateContentWithFallback,
+  getGeminiModel,
+} from '../src/server/geminiConfig.js'
 
 export async function GET(): Promise<Response> {
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? ''
@@ -24,8 +28,7 @@ export async function GET(): Promise<Response> {
 
   try {
     const ai = createGeminiClient(apiKey)
-    const response = await ai.models.generateContent({
-      model,
+    const { response, model: resolvedModel } = await generateContentWithFallback(ai, {
       contents: 'Responde solo OK',
       config: {
         maxOutputTokens: 128,
@@ -37,7 +40,7 @@ export async function GET(): Promise<Response> {
     return new Response(
       JSON.stringify({
         hasKey: true,
-        model,
+        model: resolvedModel,
         nodeVersion,
         geminiOk: text.length > 0 || hasCandidates,
       }),
