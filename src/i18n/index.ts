@@ -8,6 +8,13 @@ export interface I18nDictionary {
   appName: string
   languageSwitcherLabel: string
   infoButtonLabel: string
+  dailyFactButtonLabel: string
+  dailyFact: {
+    title: string
+    subtitle: string
+    visitPlace: string
+    notNow: string
+  }
   categories: Record<PlaceCategory, string>
   tabs: {
     navLabel: string
@@ -156,6 +163,13 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Seleccionar idioma',
     infoButtonLabel: 'Fuentes y agradecimientos',
+    dailyFactButtonLabel: 'Dato histórico del día',
+    dailyFact: {
+      title: '¿Sabías que…?',
+      subtitle: 'Dato del día con Lazari',
+      visitPlace: 'Ir a visitarlo',
+      notNow: 'Ahora no',
+    },
     categories: {
       museo: 'Museo',
       templo: 'Templo',
@@ -343,6 +357,13 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Select language',
     infoButtonLabel: 'Sources and credits',
+    dailyFactButtonLabel: 'Daily history fact',
+    dailyFact: {
+      title: 'Did you know…?',
+      subtitle: 'Daily fact with Lazari',
+      visitPlace: 'Go visit',
+      notNow: 'Not now',
+    },
     categories: {
       museo: 'Museum',
       templo: 'Temple',

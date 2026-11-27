@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import { divIcon } from 'leaflet'
 import { AnimatePresence } from 'motion/react'
-import { MapContainer, Marker, TileLayer, ZoomControl, useMapEvents } from 'react-leaflet'
+import { MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import { places, type Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import { useProximity, type ProximityMatch } from '../lib/geo.ts'
@@ -85,10 +85,24 @@ function MapBackgroundClick({ onClearSelection }: MapBackgroundClickProps) {
   return null
 }
 
+function MapFocusController({ focusPlace }: { focusPlace: Place | null }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (focusPlace) {
+      map.setView([focusPlace.lat, focusPlace.lng], 16, { animate: true })
+    }
+  }, [focusPlace, map])
+
+  return null
+}
+
 interface MapScreenProps {
   lang: Lang
   t: I18nDictionary
   progress: ProgressState
+  focusedPlaceId?: string | null
+  onConsumeFocusedPlace?: () => void
   onCapturePlace: (place: Place) => CaptureResult
   onOpenPlaceDetail: (place: Place) => void
   onOpenPassport: () => void
@@ -98,6 +112,8 @@ export function MapScreen({
   lang,
   t,
   progress,
+  focusedPlaceId = null,
+  onConsumeFocusedPlace,
   onCapturePlace,
   onOpenPlaceDetail,
   onOpenPassport,
@@ -121,15 +137,23 @@ export function MapScreen({
     return () => window.clearInterval(timer)
   }, [])
 
+  const effectiveFilter: PlaceFilter = focusedPlaceId ? 'all' : activeFilter
+  const effectiveSelectedId = focusedPlaceId ?? selectedPlaceId
+
   const filteredPlaces = useMemo(
-    () => filterPlaces(places, activeFilter, now),
-    [activeFilter, now],
+    () => filterPlaces(places, effectiveFilter, now),
+    [effectiveFilter, now],
   )
 
   const selectedPlace: Place | null = useMemo(
-    () => filteredPlaces.find((place) => place.id === selectedPlaceId) ?? null,
-    [filteredPlaces, selectedPlaceId],
+    () => filteredPlaces.find((place) => place.id === effectiveSelectedId) ?? null,
+    [filteredPlaces, effectiveSelectedId],
   )
+
+  const clearSelection = () => {
+    setSelectedPlaceId(null)
+    onConsumeFocusedPlace?.()
+  }
 
   const activeProximityMatch: ProximityMatch | null =
     simulatedMatch ??
@@ -180,8 +204,11 @@ export function MapScreen({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div className="pointer-events-auto">
           <MapFilters
-            activeFilter={activeFilter}
-            onSelectFilter={setActiveFilter}
+            activeFilter={effectiveFilter}
+            onSelectFilter={(next) => {
+              onConsumeFocusedPlace?.()
+              setActiveFilter(next)
+            }}
             t={t}
           />
         </div>
@@ -210,7 +237,8 @@ export function MapScreen({
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <ZoomControl position="topright" />
-          <MapBackgroundClick onClearSelection={() => setSelectedPlaceId(null)} />
+          <MapFocusController focusPlace={selectedPlace} />
+          <MapBackgroundClick onClearSelection={clearSelection} />
 
           {filteredPlaces.map((place) => {
             const status = getPlaceOpenStatus(place, now)
@@ -228,6 +256,7 @@ export function MapScreen({
                 icon={createPlaceMarkerIcon(status, isSelected, isCaptured)}
                 eventHandlers={{
                   click: () => {
+                    onConsumeFocusedPlace?.()
                     setSimulatedMatch(null)
                     setCaptureResult(null)
                     setSelectedPlaceId(place.id)
@@ -266,7 +295,7 @@ export function MapScreen({
               captured={isPlaceCaptured(progress, selectedPlace.id)}
               lang={lang}
               t={t}
-              onClose={() => setSelectedPlaceId(null)}
+              onClose={clearSelection}
               onViewStory={onOpenPlaceDetail}
               onOpenCameraCapture={handleOpenCameraFromCard}
               onSimulateArrival={handleSimulateArrival}

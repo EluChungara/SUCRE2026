@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
+import { DailyFactBanner } from './components/DailyFactBanner.tsx'
 import { GuideScreen } from './components/GuideScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
@@ -10,6 +11,11 @@ import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
 import { places, type Place } from './data/places.ts'
 import { useLang } from './i18n/index.ts'
+import {
+  getDailyFact,
+  hasSeenDailyFactToday,
+  markDailyFactSeenToday,
+} from './lib/dailyFact.ts'
 import { getMascotStage, type CaptureResult } from './lib/progress.ts'
 import { useProgress } from './lib/useProgress.ts'
 
@@ -18,8 +24,15 @@ function App() {
   const { progress, registerCapture } = useProgress()
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
+  const [focusedMapPlaceId, setFocusedMapPlaceId] = useState<string | null>(null)
   const [showSources, setShowSources] = useState(false)
   const [pendingLevelUpAnim, setPendingLevelUpAnim] = useState(false)
+  const [showDailyFact, setShowDailyFact] = useState<boolean>(
+    () => !hasSeenDailyFactToday(),
+  )
+
+  const dailyFact = useMemo(() => getDailyFact(), [])
+  const mascotStage = getMascotStage(progress.level)
 
   const detailPlace: Place | null =
     places.find((place) => place.id === detailPlaceId) ?? null
@@ -43,14 +56,33 @@ function App() {
     return result
   }
 
+  const handleDismissDailyFact = () => {
+    markDailyFactSeenToday()
+    setShowDailyFact(false)
+  }
+
+  const handleVisitDailyFactPlace = (placeId: string) => {
+    markDailyFactSeenToday()
+    setShowDailyFact(false)
+    setShowSources(false)
+    setDetailPlaceId(null)
+    setActiveTab('map')
+    setFocusedMapPlaceId(placeId)
+  }
+
+  const handleConsumeFocusedPlace = useCallback(() => {
+    setFocusedMapPlaceId(null)
+  }, [])
+
   return (
     <div className="flex min-h-dvh w-full justify-center bg-blanco-cal-calido font-sans text-texto">
-      <div className="flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card">
+      <div className="relative flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card">
         <TopBar
           lang={lang}
           onChangeLang={setLang}
           isSourcesOpen={showSources}
           onToggleSources={() => setShowSources((prev) => !prev)}
+          onOpenDailyFact={() => setShowDailyFact(true)}
           t={t}
         />
 
@@ -84,6 +116,8 @@ function App() {
                   lang={lang}
                   t={t}
                   progress={progress}
+                  focusedPlaceId={focusedMapPlaceId}
+                  onConsumeFocusedPlace={handleConsumeFocusedPlace}
                   onCapturePlace={handleCapturePlace}
                   onOpenPlaceDetail={handleOpenPlaceDetail}
                   onOpenPassport={() => handleSelectTab('passport')}
@@ -94,7 +128,7 @@ function App() {
                 <GuideScreen
                   lang={lang}
                   t={t}
-                  mascotStage={getMascotStage(progress.level)}
+                  mascotStage={mascotStage}
                   onOpenPlaceDetail={handleOpenPlaceDetail}
                   onGoToMap={() => handleSelectTab('map')}
                 />
@@ -110,6 +144,19 @@ function App() {
                   onSelectPlace={handleOpenPlaceDetail}
                 />
               </ScreenTransition>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {showDailyFact && (
+              <DailyFactBanner
+                fact={dailyFact}
+                lang={lang}
+                t={t}
+                mascotStage={mascotStage}
+                onVisitPlace={handleVisitDailyFactPlace}
+                onDismiss={handleDismissDailyFact}
+              />
             )}
           </AnimatePresence>
         </main>
