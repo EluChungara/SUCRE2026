@@ -5,8 +5,8 @@ import {
   calOrckoSite,
   dinoGuides,
   lazariMascot,
-} from '../data/dinos.ts'
-import { buildAiGuideContext, buildDinosGuideContext } from './guideContext.ts'
+} from '../data/dinos.js'
+import { buildAiGuideContext, buildDinosGuideContext } from './guideContext.js'
 
 describe('dinos.ts y guideContext.ts (ciencia de Cal Orck’o)', () => {
   it('incluye todos los datos científicos confirmados del sitio en ES y EN', () => {

@@ -3,9 +3,9 @@ import {
   calOrckoSite,
   dinoGuides,
   lazariMascot,
-} from '../data/dinos.ts'
-import { places } from '../data/places.ts'
-import type { Lang } from '../i18n/index.ts'
+} from '../data/dinos.js'
+import { places } from '../data/places.js'
+import type { Lang } from '../i18n/index.js'
 
 /**
  * Construye el contexto científico curado de `src/data/dinos.ts` para que el

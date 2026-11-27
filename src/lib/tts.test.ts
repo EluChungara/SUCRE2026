@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { selectVoiceForLang, type VoiceLike } from './tts.ts'
+import { selectVoiceForLang, type VoiceLike } from './tts.js'
 
 describe('selectVoiceForLang', () => {
   const sampleVoices: VoiceLike[] = [

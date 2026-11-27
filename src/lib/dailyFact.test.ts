@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
 import {
   getBoliviaDateKey,
   getDailyFact,
   getDailyFactText,
   hasSeenDailyFactToday,
   markDailyFactSeenToday,
-} from './dailyFact.ts'
+} from './dailyFact.js'
 
 function createMemoryStorage() {
   const map = new Map<string, string>()

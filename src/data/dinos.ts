@@ -1,4 +1,4 @@
-import type { BadgeId } from '../lib/progress.ts'
+import type { BadgeId } from '../lib/progress.js'
 
 export type DinoGuideId = 'ornitopodo' | 'anquilosaurio' | 'teropodo'
 

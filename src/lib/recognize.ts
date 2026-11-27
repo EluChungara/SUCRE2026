@@ -1,4 +1,4 @@
-import { predictWithLocalModel, type LocalModelPrediction } from './localModel.ts'
+import { predictWithLocalModel, type LocalModelPrediction } from './localModel.js'
 
 export type RecognitionSource = 'local' | 'gemini' | 'proximity'
 

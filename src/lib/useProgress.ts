@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react'
-import type { Place } from '../data/places.ts'
+import type { Place } from '../data/places.js'
 import {
   capturePlace,
   loadProgress,
   saveProgress,
   type CaptureResult,
   type ProgressState,
-} from './progress.ts'
+} from './progress.js'
 
 export function useProgress() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())

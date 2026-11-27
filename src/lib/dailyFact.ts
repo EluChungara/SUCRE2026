@@ -1,7 +1,7 @@
-import { calOrckoSite, dinoGuides, lazariMascot } from '../data/dinos.ts'
-import { places, type PlaceImage } from '../data/places.ts'
-import type { Lang } from '../i18n/index.ts'
-import { BOLIVIA_TIME_ZONE } from './schedule.ts'
+import { calOrckoSite, dinoGuides, lazariMascot } from '../data/dinos.js'
+import { places, type PlaceImage } from '../data/places.js'
+import type { Lang } from '../i18n/index.js'
+import { BOLIVIA_TIME_ZONE } from './schedule.js'
 
 export interface DailyFact {
   id: string

@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai'
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
+import { classifyGeminiError, getGeminiModel } from './geminiConfig.js'
 
 export interface RecognizeRequestBody {
   imageBase64: string
@@ -50,9 +51,10 @@ export async function recognizeImageWithGemini(
 
   const cleanBase64 = input.imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
   const ai = new GoogleGenAI({ apiKey })
+  const model = getGeminiModel()
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model,
     contents: [
       {
         inlineData: {
@@ -139,9 +141,14 @@ export async function handleRecognizeRequest(
       options?.apiKey ?? process.env.GEMINI_API_KEY,
     )
     return jsonResponse(result, 200)
-  } catch {
+  } catch (error) {
+    console.error('[api/recognize] Error recognizing image:', error)
+    const errorCode = classifyGeminiError(error)
     return jsonResponse(
-      { error: 'No se pudo analizar la imagen en este momento.' },
+      {
+        error: 'No se pudo analizar la imagen en este momento.',
+        errorCode,
+      },
       500,
     )
   }

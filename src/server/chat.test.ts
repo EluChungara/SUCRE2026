@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
 import {
   buildDeterministicContext,
   handleChatRequest,
   normalizeText,
   retrieveContext,
-} from './chat.ts'
+} from './chat.js'
 
 describe('src/server/chat.ts (mini-RAG y contexto determinista)', () => {
   it('normaliza minúsculas y elimina tildes correctamente', () => {
@@ -93,7 +93,8 @@ describe('src/server/chat.ts (mini-RAG y contexto determinista)', () => {
     })
     const missingKeyRes = await handleChatRequest(missingKeyReq, { apiKey: '' })
     assert.equal(missingKeyRes.status, 500)
-    const body = (await missingKeyRes.json()) as { error: string }
+    const body = (await missingKeyRes.json()) as { error: string; errorCode?: string }
     assert.ok(body.error.includes('Lazari'))
+    assert.equal(body.errorCode, 'MISSING_KEY')
   })
 })

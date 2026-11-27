@@ -1,7 +1,8 @@
 import { GoogleGenAI, Type } from '@google/genai'
-import { places, type Place } from '../data/places.ts'
-import { buildDinosGuideContext } from '../lib/guideContext.ts'
-import { getPlaceOpenStatus } from '../lib/schedule.ts'
+import { places, type Place } from '../data/places.js'
+import { buildDinosGuideContext } from '../lib/guideContext.js'
+import { getPlaceOpenStatus } from '../lib/schedule.js'
+import { classifyGeminiError, getGeminiModel } from './geminiConfig.js'
 
 export type ChatLang = 'es' | 'en'
 
@@ -358,9 +359,10 @@ export async function generateGuideAnswer({
   const contextText = buildDeterministicContext(bundle, lang, now)
 
   const ai = new GoogleGenAI({ apiKey })
+  const model = getGeminiModel()
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model,
     contents: `CONTEXTO:\n${contextText}\n\nPREGUNTA DEL USUARIO:\n${question}`,
     config: {
       systemInstruction: buildSystemInstruction(lang),
@@ -461,7 +463,12 @@ export async function handleChatRequest(
     })
 
     return jsonResponse(result, 200)
-  } catch {
-    return jsonResponse({ error: getFriendlyErrorMessage(lang) }, 500)
+  } catch (error) {
+    console.error('[api/chat] Error generating guide answer:', error)
+    const errorCode = classifyGeminiError(error)
+    return jsonResponse(
+      { error: getFriendlyErrorMessage(lang), errorCode },
+      500,
+    )
   }
 }

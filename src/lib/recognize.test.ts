@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { resolveRecognitionCascade } from './recognize.ts'
+import { resolveRecognitionCascade } from './recognize.js'
 
 describe('recognize.ts (cascada híbrida)', () => {
   it('usa modelo local cuando confidence >= 0.8', () => {

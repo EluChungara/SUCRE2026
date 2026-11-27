@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
 import {
   findNearestPlaceWithinRadius,
   haversineDistanceMeters,
   PROXIMITY_RADIUS_METERS,
-} from './geo.ts'
+} from './geo.js'
 
 describe('geo.ts (Haversine y proximidad)', () => {
   it('devuelve 0 metros para coordenadas idénticas', () => {

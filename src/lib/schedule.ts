@@ -1,4 +1,4 @@
-import type { Place, PlaceHours } from '../data/places.ts'
+import type { Place, PlaceHours } from '../data/places.js'
 
 export const BOLIVIA_TIME_ZONE = 'America/La_Paz'
 

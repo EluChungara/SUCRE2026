@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Place } from '../data/places.ts'
+import type { Place } from '../data/places.js'
 
 export interface Coordinates {
   lat: number

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { PlaceCategory } from '../data/places.ts'
-import type { BadgeId, MascotStage } from '../lib/progress.ts'
+import type { PlaceCategory } from '../data/places.js'
+import type { BadgeId, MascotStage } from '../lib/progress.js'
 
 export type Lang = 'es' | 'en'
 

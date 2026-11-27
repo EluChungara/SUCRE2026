@@ -1,4 +1,4 @@
-import type { Lang } from '../i18n/index.ts'
+import type { Lang } from '../i18n/index.js'
 
 export type TtsState = 'idle' | 'playing' | 'paused'
 

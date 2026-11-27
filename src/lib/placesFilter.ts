@@ -1,5 +1,5 @@
-import type { Place } from '../data/places.ts'
-import { isOpenNow } from './schedule.ts'
+import type { Place } from '../data/places.js'
+import { isOpenNow } from './schedule.js'
 
 export type PlaceFilter = 'all' | 'open' | 'free' | 'museums'
 

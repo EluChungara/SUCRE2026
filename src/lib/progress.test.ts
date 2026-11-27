@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
 import {
   capturePlace,
   createInitialProgress,
@@ -10,7 +10,7 @@ import {
   getUnlockedDinoGuides,
   loadProgress,
   saveProgress,
-} from './progress.ts'
+} from './progress.js'
 
 function createMemoryStorage() {
   const map = new Map<string, string>()

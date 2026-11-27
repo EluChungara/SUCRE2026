@@ -1,5 +1,5 @@
-import { places, type Place } from '../data/places.ts'
-import type { DinoGuideId, LazariStageId } from '../data/dinos.ts'
+import { places, type Place } from '../data/places.js'
+import type { DinoGuideId, LazariStageId } from '../data/dinos.js'
 
 export type BadgeId =
   | 'primera-huella'

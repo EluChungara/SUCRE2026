@@ -1,4 +1,4 @@
-import { places } from '../data/places.ts'
+import { places } from '../data/places.js'
 
 export interface LocalModelPrediction {
   placeId: string | null

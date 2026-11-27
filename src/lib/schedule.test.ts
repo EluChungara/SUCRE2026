@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { places, type Place } from '../data/places.ts'
-import { filterPlaces } from './placesFilter.ts'
-import { getPlaceOpenStatus, isOpenNow } from './schedule.ts'
+import { places, type Place } from '../data/places.js'
+import { filterPlaces } from './placesFilter.js'
+import { getPlaceOpenStatus, isOpenNow } from './schedule.js'
 
 function createTestPlace(hours?: Place['hours']): Place {
   return {
