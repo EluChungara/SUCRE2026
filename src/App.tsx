@@ -16,7 +16,7 @@ import {
   hasSeenDailyFactToday,
   markDailyFactSeenToday,
 } from './lib/dailyFact.ts'
-import { getMascotStage, type CaptureResult } from './lib/progress.ts'
+import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.ts'
 import { useProgress } from './lib/useProgress.ts'
 
 function App() {
@@ -27,6 +27,7 @@ function App() {
   const [focusedMapPlaceId, setFocusedMapPlaceId] = useState<string | null>(null)
   const [showSources, setShowSources] = useState(false)
   const [pendingLevelUpAnim, setPendingLevelUpAnim] = useState(false)
+  const [recentUnlockedBadges, setRecentUnlockedBadges] = useState<BadgeId[]>([])
   const [showDailyFact, setShowDailyFact] = useState<boolean>(
     () => !hasSeenDailyFactToday(),
   )
@@ -52,6 +53,9 @@ function App() {
     const result = registerCapture(place)
     if (result.leveledUp) {
       setPendingLevelUpAnim(true)
+    }
+    if (result.newBadges.length > 0) {
+      setRecentUnlockedBadges(result.newBadges)
     }
     return result
   }
@@ -140,6 +144,7 @@ function App() {
                   lang={lang}
                   t={t}
                   levelUpActive={pendingLevelUpAnim}
+                  recentlyUnlockedBadges={recentUnlockedBadges}
                   onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
                   onSelectPlace={handleOpenPlaceDetail}
                 />

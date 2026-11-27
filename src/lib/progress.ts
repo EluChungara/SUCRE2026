@@ -150,6 +150,38 @@ export function getUnlockedDinoGuides(badges: readonly BadgeId[]): DinoGuideId[]
   return badges.map((badge) => BADGE_TO_GUIDE[badge])
 }
 
+export interface BadgeProgress {
+  current: number
+  target: number
+  percent: number
+  unlocked: boolean
+}
+
+export function getBadgeProgress(
+  state: ProgressState,
+  badgeId: BadgeId,
+  allPlaces: readonly Place[] = places,
+): BadgeProgress {
+  const placeMap = new Map(allPlaces.map((place) => [place.id, place]))
+  const validCaptured = state.captured
+    .map((entry) => placeMap.get(entry.id))
+    .filter((place): place is Place => place !== undefined)
+
+  if (badgeId === 'primera-huella') {
+    const current = Math.min(1, validCaptured.length)
+    return { current, target: 1, percent: Math.round((current / 1) * 100), unlocked: current >= 1 }
+  }
+
+  if (badgeId === 'guardian-de-museos') {
+    const paidCount = validCaptured.filter((place) => place.paid).length
+    const current = Math.min(2, paidCount)
+    return { current, target: 2, percent: Math.round((current / 2) * 100), unlocked: current >= 2 }
+  }
+
+  const current = Math.min(5, validCaptured.length)
+  return { current, target: 5, percent: Math.round((current / 5) * 100), unlocked: current >= 5 }
+}
+
 function buildProgressState(
   captured: readonly CapturedPlace[],
   allPlaces: readonly Place[] = places,

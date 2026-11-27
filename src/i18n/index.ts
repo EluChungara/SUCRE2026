@@ -92,6 +92,13 @@ export interface I18nDictionary {
     dinoGuidesTitle: string
     dinoGuideUnlocked: string
     dinoGuideLockedHint: (badgeTitle: string) => string
+    evolutionPathTitle: string
+    evolutionCurrent: string
+    evolutionReached: string
+    evolutionMissingExp: (expMissing: number) => string
+    evolutionRequiredExp: (expRequired: number) => string
+    nextEvolutionChip: (expMissing: number) => string
+    maxEvolutionChip: string
     couponTitle: string
     couponCode: string
     couponDemoText: string
@@ -276,6 +283,13 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       dinoGuideUnlocked: 'Desbloqueado',
       dinoGuideLockedHint: (badgeTitle) =>
         `Se desbloquea con la medalla "${badgeTitle}".`,
+      evolutionPathTitle: 'Tu camino de evolución',
+      evolutionCurrent: 'Etapa actual',
+      evolutionReached: 'Alcanzada',
+      evolutionMissingExp: (expMissing) => `Te faltan ${expMissing} EXP`,
+      evolutionRequiredExp: (expRequired) => `${expRequired} EXP`,
+      nextEvolutionChip: (expMissing) => `Próxima evolución: ${expMissing} EXP`,
+      maxEvolutionChip: 'Lazari titán desbloqueado',
       couponTitle: 'Cupón Explorador',
       couponCode: 'SUCRE-NV2',
       couponDemoText: 'Demo: canje en museo o café aliado (fase 2)',
@@ -470,6 +484,13 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       dinoGuideUnlocked: 'Unlocked',
       dinoGuideLockedHint: (badgeTitle) =>
         `Unlocks with the "${badgeTitle}" badge.`,
+      evolutionPathTitle: 'Your evolution path',
+      evolutionCurrent: 'Current stage',
+      evolutionReached: 'Unlocked',
+      evolutionMissingExp: (expMissing) => `${expMissing} EXP to go`,
+      evolutionRequiredExp: (expRequired) => `${expRequired} EXP`,
+      nextEvolutionChip: (expMissing) => `Next evolution: ${expMissing} EXP`,
+      maxEvolutionChip: 'Titan Lazari unlocked',
       couponTitle: 'Explorer Coupon',
       couponCode: 'SUCRE-LV2',
       couponDemoText: 'Demo: redeem at partner museum or café (phase 2)',

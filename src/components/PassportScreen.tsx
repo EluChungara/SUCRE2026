@@ -1,5 +1,6 @@
 import {
   Award,
+  CheckCircle2,
   Landmark,
   Lock,
   Sparkles,
@@ -16,21 +17,24 @@ import {
   REDUCED_MOTION_TRANSITION,
 } from '../lib/motion.ts'
 import {
+  getBadgeProgress,
   getLevelProgress,
   type BadgeId,
+  type MascotStage,
   type ProgressState,
 } from '../lib/progress.ts'
 import { DemoQrCode } from './DemoQrCode.tsx'
 import { DinoFootprint } from './DinoFootprint.tsx'
 import { DinoGuideIllustration } from './DinoGuideIllustration.tsx'
 import { DinoMascot } from './DinoMascot.tsx'
-import { ExpBadgeMotion } from './motion/MotionPrimitives.tsx'
+import { CaptureGlow, ExpBadgeMotion } from './motion/MotionPrimitives.tsx'
 
 interface PassportScreenProps {
   progress: ProgressState
   lang: Lang
   t: I18nDictionary
   levelUpActive: boolean
+  recentlyUnlockedBadges?: readonly BadgeId[]
   onLevelUpAnimationDone: () => void
   onSelectPlace: (place: Place) => void
 }
@@ -39,6 +43,16 @@ const BADGE_ORDER: readonly BadgeId[] = [
   'primera-huella',
   'guardian-de-museos',
   'ruta-de-los-dinosaurios',
+]
+
+const EVOLUTION_STAGES: ReadonlyArray<{
+  stage: MascotStage
+  level: 1 | 2 | 3
+  requiredExp: number
+}> = [
+  { stage: 'huevo', level: 1, requiredExp: 0 },
+  { stage: 'cria', level: 2, requiredExp: 200 },
+  { stage: 'titan', level: 3, requiredExp: 500 },
 ]
 
 function getBadgeIcon(badgeId: BadgeId) {
@@ -68,6 +82,7 @@ export function PassportScreen({
   lang,
   t,
   levelUpActive,
+  recentlyUnlockedBadges = [],
   onLevelUpAnimationDone,
   onSelectPlace,
 }: PassportScreenProps) {
@@ -78,6 +93,7 @@ export function PassportScreen({
   const siteInfo = calOrckoSite.content[lang]
   const capturedMap = new Map(progress.captured.map((entry) => [entry.id, entry]))
   const unlockedBadges = new Set(progress.badges)
+  const freshBadgeSet = new Set(recentlyUnlockedBadges)
 
   return (
     <section
@@ -164,6 +180,197 @@ export function PassportScreen({
                 }
               />
             </div>
+          </div>
+        </div>
+
+        {/* Tu camino de evolución (línea horizontal deslizable de Lazari) */}
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <Sparkles
+              className="h-5 w-5 shrink-0 text-dorado-texto"
+              strokeWidth={2.3}
+              aria-hidden="true"
+            />
+            <h2 className="font-display text-lg font-bold text-texto">
+              {t.passport.evolutionPathTitle}
+            </h2>
+          </div>
+
+          <ol className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+            {EVOLUTION_STAGES.map(({ stage, level, requiredExp }) => {
+              const isCurrent = levelInfo.level === level
+              const isLocked = progress.exp < requiredExp
+              const missingExp = Math.max(0, requiredExp - progress.exp)
+              const label = t.passport.mascotStages[stage]
+
+              return (
+                <li
+                  key={stage}
+                  className={`relative flex w-44 shrink-0 snap-start flex-col items-center rounded-2xl border-2 p-3 text-center ${
+                    isCurrent
+                      ? 'border-dorado bg-dorado-suave/60 shadow-card'
+                      : isLocked
+                        ? 'border-borde-cal bg-blanco-cal-calido text-texto-secundario'
+                        : 'border-exito/40 bg-exito-suave/50 text-texto'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between text-[11px] font-bold">
+                    <span className="rounded-full bg-blanco-cal-puro px-2 py-0.5 text-azul-colonial">
+                      {t.passport.levelLabel(level)}
+                    </span>
+                    <span className="tabular-nums text-texto-secundario">
+                      {t.passport.evolutionRequiredExp(requiredExp)}
+                    </span>
+                  </div>
+
+                  <div className="relative mt-2 flex h-20 w-20 items-center justify-center">
+                    <div
+                      className={
+                        isLocked ? 'opacity-50 grayscale contrast-50 brightness-75' : ''
+                      }
+                    >
+                      <DinoMascot stage={stage} label={label} size="md" />
+                    </div>
+                    {isLocked && (
+                      <span className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-blanco-cal-puro bg-azul-colonial text-blanco-cal-puro">
+                        <Lock className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-1.5 font-display text-sm font-bold text-texto">
+                    {label}
+                  </p>
+
+                  {isCurrent ? (
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-azul-colonial px-2.5 py-0.5 text-[11px] font-bold text-blanco-cal-puro">
+                      {t.passport.evolutionCurrent}
+                    </span>
+                  ) : isLocked ? (
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-blanco-cal-puro px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-terracota-oscuro">
+                      {t.passport.evolutionMissingExp(missingExp)}
+                    </span>
+                  ) : (
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-exito-suave px-2.5 py-0.5 text-[11px] font-bold text-exito">
+                      <CheckCircle2 className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
+                      <span>{t.passport.evolutionReached}</span>
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+
+        {/* Guías de Cal Orck'o con silueta, barra de progreso y revelado con brillo */}
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <DinoFootprint className="h-5 w-5 shrink-0 text-azul-colonial" />
+            <h2 className="font-display text-lg font-bold text-texto">
+              {t.passport.dinoGuidesTitle}
+            </h2>
+          </div>
+
+          <p className="mt-1.5 text-xs leading-relaxed text-texto-secundario">
+            {siteInfo.ichnologyNote}
+          </p>
+
+          <ul className="mt-3 space-y-2.5">
+            {dinoGuides.map((guide) => {
+              const badgeProg = getBadgeProgress(progress, guide.unlockedByBadge)
+              const isUnlocked = badgeProg.unlocked
+              const isNewlyUnlocked = freshBadgeSet.has(guide.unlockedByBadge)
+              const localizedGuide = guide.content[lang]
+              const badgeTitle = t.passport.badges[guide.unlockedByBadge].title
+
+              return (
+                <li key={guide.id}>
+                  <CaptureGlow
+                    captured={isNewlyUnlocked}
+                    className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
+                      isUnlocked
+                        ? 'border-azul-colonial/30 bg-azul-colonial-suave/55 text-texto'
+                        : 'border-borde-cal bg-blanco-cal-calido text-texto-secundario'
+                    }`}
+                  >
+                    <div
+                      className={`relative flex h-16 w-20 shrink-0 items-center justify-center rounded-xl ${
+                        isUnlocked ? 'bg-blanco-cal-puro' : 'bg-blanco-cal/70'
+                      }`}
+                    >
+                      <DinoGuideIllustration
+                        id={guide.id}
+                        locked={!isUnlocked}
+                        label={localizedGuide.name}
+                      />
+                      {!isUnlocked && (
+                        <span className="absolute right-1 bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-azul-colonial text-blanco-cal-puro">
+                          <Lock className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-display text-sm font-bold">
+                          {localizedGuide.name}
+                        </p>
+                        {isUnlocked ? (
+                          <span className="shrink-0 rounded-full bg-exito-suave px-2 py-0.5 text-[10px] font-bold text-exito">
+                            {t.passport.dinoGuideUnlocked}
+                          </span>
+                        ) : (
+                          <span className="shrink-0 text-[11px] font-bold tabular-nums text-azul-colonial">
+                            {badgeProg.current}/{badgeProg.target}
+                          </span>
+                        )}
+                      </div>
+
+                      {isUnlocked ? (
+                        <p className="mt-1 text-xs leading-snug text-texto">
+                          {localizedGuide.scientificFact}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="mt-1 text-xs font-medium text-texto-secundario">
+                            {t.passport.dinoGuideLockedHint(badgeTitle)}
+                          </p>
+                          <div
+                            role="progressbar"
+                            aria-valuenow={badgeProg.percent}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={badgeTitle}
+                            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-borde-cal/70"
+                          >
+                            <motion.div
+                              className="h-full rounded-full bg-terracota"
+                              initial={false}
+                              animate={{ width: `${badgeProg.percent}%` }}
+                              transition={
+                                prefersReducedMotion
+                                  ? REDUCED_MOTION_TRANSITION
+                                  : {
+                                      duration: MOTION_DURATION.card,
+                                      ease: MOTION_EASE.enter,
+                                    }
+                              }
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </CaptureGlow>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="mt-3 rounded-xl border border-borde-cal bg-blanco-cal px-3 py-2.5 text-xs leading-relaxed text-texto-secundario">
+            <p className="font-semibold text-azul-colonial">
+              {siteInfo.formation} · {siteInfo.age}
+            </p>
+            <p className="mt-0.5">{siteInfo.wallSummary}</p>
           </div>
         </div>
 
@@ -290,81 +497,6 @@ export function PassportScreen({
               )
             })}
           </ul>
-        </div>
-
-        {/* Guías de Cal Orck'o */}
-        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
-          <div className="flex items-center gap-2">
-            <DinoFootprint className="h-5 w-5 shrink-0 text-azul-colonial" />
-            <h2 className="font-display text-lg font-bold text-texto">
-              {t.passport.dinoGuidesTitle}
-            </h2>
-          </div>
-
-          <p className="mt-1.5 text-xs leading-relaxed text-texto-secundario">
-            {siteInfo.ichnologyNote}
-          </p>
-
-          <ul className="mt-3 space-y-2.5">
-            {dinoGuides.map((guide) => {
-              const isUnlocked = unlockedBadges.has(guide.unlockedByBadge)
-              const localizedGuide = guide.content[lang]
-              const badgeTitle = t.passport.badges[guide.unlockedByBadge].title
-
-              return (
-                <li
-                  key={guide.id}
-                  className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
-                    isUnlocked
-                      ? 'border-azul-colonial/30 bg-azul-colonial-suave/55 text-texto'
-                      : 'border-borde-cal bg-blanco-cal-calido text-texto-secundario'
-                  }`}
-                >
-                  <div
-                    className={`flex h-16 w-20 shrink-0 items-center justify-center rounded-xl ${
-                      isUnlocked ? 'bg-blanco-cal-puro' : 'bg-blanco-cal/70'
-                    }`}
-                  >
-                    <DinoGuideIllustration
-                      id={guide.id}
-                      locked={!isUnlocked}
-                      label={localizedGuide.name}
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-sm font-bold">
-                        {localizedGuide.name}
-                      </p>
-                      {isUnlocked && (
-                        <span className="shrink-0 rounded-full bg-exito-suave px-2 py-0.5 text-[10px] font-bold text-exito">
-                          {t.passport.dinoGuideUnlocked}
-                        </span>
-                      )}
-                    </div>
-
-                    {isUnlocked ? (
-                      <p className="mt-1 text-xs leading-snug text-texto">
-                        {localizedGuide.scientificFact}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-xs font-medium text-texto-secundario">
-                        {t.passport.dinoGuideLockedHint(badgeTitle)}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-
-          <div className="mt-3 rounded-xl border border-borde-cal bg-blanco-cal px-3 py-2.5 text-xs leading-relaxed text-texto-secundario">
-            <p className="font-semibold text-azul-colonial">
-              {siteInfo.formation} · {siteInfo.age}
-            </p>
-            <p className="mt-0.5">{siteInfo.wallSummary}</p>
-          </div>
         </div>
 
         {/* Cupón de ejemplo desde nivel 2 */}

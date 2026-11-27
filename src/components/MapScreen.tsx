@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import { divIcon } from 'leaflet'
 import { AnimatePresence } from 'motion/react'
+import { Sparkles } from 'lucide-react'
 import { MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import { places, type Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import { useProximity, type ProximityMatch } from '../lib/geo.ts'
 import { filterPlaces, type PlaceFilter } from '../lib/placesFilter.ts'
 import {
+  getLevelProgress,
   isPlaceCaptured,
   type CaptureResult,
   type ProgressState,
@@ -196,6 +198,12 @@ export function MapScreen({
     setCameraOpen(true)
   }
 
+  const levelInfo = getLevelProgress(progress.exp)
+  const missingExp =
+    levelInfo.nextLevelExp !== null
+      ? Math.max(0, levelInfo.nextLevelExp - progress.exp)
+      : 0
+
   return (
     <section
       aria-label={t.map.regionLabel}
@@ -213,8 +221,23 @@ export function MapScreen({
           />
         </div>
 
+        <div className="px-3">
+          <button
+            type="button"
+            onClick={onOpenPassport}
+            className="pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-dorado/80 bg-blanco-cal-puro/95 px-3.5 text-xs font-bold tabular-nums text-azul-colonial shadow-card transition-colors duration-150 hover:bg-dorado-suave"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-dorado-texto" strokeWidth={2.4} aria-hidden="true" />
+            <span>
+              {levelInfo.nextLevelExp !== null
+                ? t.passport.nextEvolutionChip(missingExp)
+                : t.passport.maxEvolutionChip}
+            </span>
+          </button>
+        </div>
+
         {filteredPlaces.length === 0 && (
-          <div className="px-3">
+          <div className="mt-2 px-3">
             <p
               role="status"
               className="pointer-events-auto rounded-xl border-2 border-borde-cal bg-blanco-cal-puro/95 px-3 py-2 text-xs font-semibold text-texto shadow-card"
