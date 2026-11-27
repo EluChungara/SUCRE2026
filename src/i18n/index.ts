@@ -16,13 +16,36 @@ export interface I18nDictionary {
     menuTitle: string
     closeMenu: string
     editProfile: string
+    saveProgress: string
+    restoreProgress: string
     dinosCalOrcko: string
     dailyFact: string
     howToPlay: string
+    seeWelcomeAgain: string
     languageLabel: string
     installApp: string
     installedApp: string
     installManualHint: string
+  }
+  backup: {
+    saveTitle: string
+    restoreTitle: string
+    saveTab: string
+    restoreTab: string
+    saveSubtitle: string
+    restoreSubtitle: string
+    privacyNote: string
+    qrAlt: string
+    copyButton: string
+    copied: string
+    codeInputLabel: string
+    scanQrButton: string
+    stopScan: string
+    restoreButton: string
+    invalidCode: string
+    restoreSuccess: (count: number, exp: number) => string
+    qrScannerUnavailable: string
+    cameraPermissionError: string
   }
   legend: {
     button: string
@@ -59,6 +82,7 @@ export interface I18nDictionary {
     continueGoogle: string
     continueFacebook: string
     comingSoon: string
+    syncComingSoonNote: string
     back: string
     next: string
     skip: string
@@ -246,14 +270,42 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       menuTitle: 'Menú de SucreQuest',
       closeMenu: 'Cerrar menú',
       editProfile: 'Editar perfil',
+      saveProgress: 'Guardar mi progreso',
+      restoreProgress: 'Restaurar progreso',
       dinosCalOrcko: "Dinosaurios de Cal Orck'o",
       dailyFact: 'Dato del día',
       howToPlay: 'Cómo jugar',
+      seeWelcomeAgain: 'Ver bienvenida otra vez',
       languageLabel: 'Idioma',
       installApp: 'Instalar app',
       installedApp: 'App instalada',
       installManualHint:
         'Usa el menú de tu navegador y toca "Añadir a pantalla de inicio" para instalar SucreQuest.',
+    },
+    backup: {
+      saveTitle: 'Guardar mi progreso',
+      restoreTitle: 'Restaurar progreso',
+      saveTab: 'Guardar',
+      restoreTab: 'Restaurar',
+      saveSubtitle:
+        'Copia este código corto o escanea el QR en otro dispositivo para llevar tus huellas sin crear cuenta.',
+      restoreSubtitle:
+        'Pega tu código de respaldo o escanea el QR con la cámara para recuperar tu Pasaporte.',
+      privacyNote: 'Todo local · Sin servidor ni datos personales',
+      qrAlt: 'Código QR local con tu progreso de SucreQuest',
+      copyButton: 'Copiar código',
+      copied: '¡Código copiado!',
+      codeInputLabel: 'Código de respaldo',
+      scanQrButton: 'Escanear QR con cámara',
+      stopScan: 'Detener cámara',
+      restoreButton: 'Restaurar progreso',
+      invalidCode: 'Código inválido o incompleto. Verifica que empiece con SQ1-.',
+      restoreSuccess: (count, exp) =>
+        `¡Progreso restaurado! ${count} lugares capturados (${exp} EXP).`,
+      qrScannerUnavailable:
+        'Tu navegador no soporta escaneo QR directo; pega el código SQ1-... arriba.',
+      cameraPermissionError:
+        'No se pudo abrir la cámara. Revisa los permisos o pega el código manualmente.',
     },
     legend: {
       button: 'Leyenda',
@@ -298,6 +350,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       continueGoogle: 'Continuar con Google',
       continueFacebook: 'Continuar con Facebook',
       comingSoon: 'Próximamente',
+      syncComingSoonNote:
+        'Próximamente: cuenta con correo o Google para sincronizar en todos tus dispositivos',
       back: 'Atrás',
       next: 'Siguiente',
       skip: 'Saltar',
@@ -527,14 +581,42 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       menuTitle: 'SucreQuest menu',
       closeMenu: 'Close menu',
       editProfile: 'Edit profile',
+      saveProgress: 'Save my progress',
+      restoreProgress: 'Restore progress',
       dinosCalOrcko: "Cal Orck'o Dinosaurs",
       dailyFact: 'Daily fact',
       howToPlay: 'How to play',
+      seeWelcomeAgain: 'See welcome again',
       languageLabel: 'Language',
       installApp: 'Install app',
       installedApp: 'App installed',
       installManualHint:
         'Open your browser menu and choose "Add to Home Screen" to install SucreQuest.',
+    },
+    backup: {
+      saveTitle: 'Save my progress',
+      restoreTitle: 'Restore progress',
+      saveTab: 'Save',
+      restoreTab: 'Restore',
+      saveSubtitle:
+        'Copy this short code or scan the QR on another device to transfer your stamps with no account needed.',
+      restoreSubtitle:
+        'Paste your backup code or scan the QR with your camera to restore your Passport.',
+      privacyNote: '100% local · No server or personal data',
+      qrAlt: 'Local QR code containing your SucreQuest progress',
+      copyButton: 'Copy code',
+      copied: 'Code copied!',
+      codeInputLabel: 'Backup code',
+      scanQrButton: 'Scan QR with camera',
+      stopScan: 'Stop camera',
+      restoreButton: 'Restore progress',
+      invalidCode: 'Invalid or incomplete code. Make sure it starts with SQ1-.',
+      restoreSuccess: (count, exp) =>
+        `Progress restored! ${count} captured places (${exp} EXP).`,
+      qrScannerUnavailable:
+        'Direct camera QR scanning is not supported in this browser; paste the SQ1-... code above.',
+      cameraPermissionError:
+        'Could not access the camera. Check permissions or paste the code manually.',
     },
     legend: {
       button: 'Legend',
@@ -579,6 +661,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       continueGoogle: 'Continue with Google',
       continueFacebook: 'Continue with Facebook',
       comingSoon: 'Coming soon',
+      syncComingSoonNote:
+        'Coming soon: email or Google account to sync across all your devices',
       back: 'Back',
       next: 'Next',
       skip: 'Skip',

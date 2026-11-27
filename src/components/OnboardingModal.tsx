@@ -230,6 +230,9 @@ export function OnboardingModal({
 
             {/* Botones sociales deshabilitados "Próximamente" */}
             <div className="space-y-1.5 border-t border-borde-cal pt-2.5">
+              <p className="text-[11px] leading-snug font-semibold text-texto-secundario">
+                {t.onboarding.syncComingSoonNote}
+              </p>
               <button
                 type="button"
                 disabled

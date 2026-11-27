@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
+import {
+  BackupProgressModal,
+  type BackupModalMode,
+} from './components/BackupProgressModal.tsx'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
 import { ConfettiBurst } from './components/ConfettiBurst.tsx'
 import { DailyFactBanner } from './components/DailyFactBanner.tsx'
@@ -48,7 +52,7 @@ function App() {
   const [evalMode, setEvalMode] = useState<boolean>(isEvalRoute)
   const { lang, setLang, t } = useLang()
   const isOnline = useOnlineStatus()
-  const { progress, registerCapture } = useProgress()
+  const { progress, registerCapture, replaceProgress } = useProgress()
   const { canPromptInstall, installed, triggerInstall } = usePwaInstall()
   const [profile, setProfile] = useState<ExplorerProfile>(() =>
     loadExplorerProfile(),
@@ -58,6 +62,9 @@ function App() {
   )
   const [onboardingStep, setOnboardingStep] = useState<number>(0)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [backupModalMode, setBackupModalMode] = useState<BackupModalMode | null>(
+    null,
+  )
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
   const [focusedMapPlaceId, setFocusedMapPlaceId] = useState<string | null>(null)
@@ -163,6 +170,8 @@ function App() {
       setOnboardingStep(3)
       setShowOnboarding(true)
     },
+    onOpenSaveBackup: () => setBackupModalMode('save'),
+    onOpenRestoreBackup: () => setBackupModalMode('restore'),
     onInstallApp: triggerInstall,
   }
 
@@ -376,6 +385,19 @@ function App() {
               lazariColor={profile.lazariColor}
               onVisitPlace={handleVisitDailyFactPlace}
               onDismiss={handleDismissDailyFact}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {backupModalMode && (
+            <BackupProgressModal
+              key={`backup-${backupModalMode}`}
+              mode={backupModalMode}
+              progress={progress}
+              t={t}
+              onRestore={replaceProgress}
+              onClose={() => setBackupModalMode(null)}
             />
           )}
         </AnimatePresence>

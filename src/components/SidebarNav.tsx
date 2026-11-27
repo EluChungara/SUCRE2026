@@ -8,6 +8,8 @@ import {
   Info,
   Map as MapIcon,
   Pencil,
+  QrCode,
+  RotateCcw,
   X,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
@@ -39,6 +41,8 @@ export interface SidebarNavContentProps {
   onOpenSources: () => void
   onOpenHowToPlay: () => void
   onOpenEditProfile: () => void
+  onOpenSaveBackup: () => void
+  onOpenRestoreBackup: () => void
   onInstallApp: () => Promise<'prompted' | 'unavailable'>
   onClose?: () => void
 }
@@ -58,6 +62,8 @@ export function SidebarNavContent({
   onOpenSources,
   onOpenHowToPlay,
   onOpenEditProfile,
+  onOpenSaveBackup,
+  onOpenRestoreBackup,
   onInstallApp,
   onClose,
 }: SidebarNavContentProps) {
@@ -217,6 +223,28 @@ export function SidebarNavContent({
             >
               <HelpCircle className="h-5 w-5 shrink-0 text-azul-colonial" aria-hidden="true" />
               <span>{t.sidebar.howToPlay}</span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() => runAndClose(onOpenSaveBackup)}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-blanco-cal"
+            >
+              <QrCode className="h-5 w-5 shrink-0 text-azul-colonial" aria-hidden="true" />
+              <span>{t.sidebar.saveProgress}</span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() => runAndClose(onOpenRestoreBackup)}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-texto hover:bg-blanco-cal"
+            >
+              <RotateCcw className="h-5 w-5 shrink-0 text-terracota" aria-hidden="true" />
+              <span>{t.sidebar.restoreProgress}</span>
             </button>
           </li>
         </ul>

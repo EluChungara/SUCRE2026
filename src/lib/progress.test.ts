@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { places } from '../data/places.js'
+import { decodeProgressBackup, encodeProgressBackup } from './backupCode.js'
 import { evaluateQuiz, generatePlaceQuiz } from './placeQuiz.js'
+import { generateQrMatrix } from './qrMatrix.js'
 import {
   capturePlace,
   createInitialProgress,
@@ -196,5 +198,39 @@ describe('progress.ts', () => {
       assert.equal(evalFail.score, 1)
       assert.equal(evalFail.passed, false)
     }
+  })
+
+  it('codifica, decodifica y genera matriz QR para el código corto de respaldo', () => {
+    const casa = places.find((p) => p.id === 'casa-de-la-libertad')!
+    const recoleta = places.find((p) => p.id === 'mirador-de-la-recoleta')!
+    let state = createInitialProgress()
+    state = capturePlace(state, casa, new Date('2026-11-27T12:00:00Z'), places, 'real').nextState
+    state = capturePlace(state, recoleta, new Date('2026-11-27T14:00:00Z'), places, 'simulada').nextState
+
+    const code = encodeProgressBackup(state)
+    assert.ok(code.startsWith('SQ1-'))
+    assert.ok(code.length < 32)
+
+    const restored = decodeProgressBackup(code)
+    assert.ok(restored !== null)
+    assert.equal(restored.exp, state.exp)
+    assert.equal(restored.level, state.level)
+    assert.deepEqual(restored.badges, state.badges)
+    assert.equal(restored.captured.length, 2)
+    assert.equal(
+      restored.captured.find((c) => c.id === 'casa-de-la-libertad')?.captureType,
+      'real',
+    )
+    assert.equal(
+      restored.captured.find((c) => c.id === 'mirador-de-la-recoleta')?.captureType,
+      'simulada',
+    )
+
+    assert.equal(decodeProgressBackup('INVALID'), null)
+    assert.equal(decodeProgressBackup(`${code}X`), null)
+
+    const qr = generateQrMatrix(code)
+    assert.equal(qr.length, 25)
+    assert.equal(qr[0].length, 25)
   })
 })
