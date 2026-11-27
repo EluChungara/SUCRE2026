@@ -88,6 +88,21 @@ export interface I18nDictionary {
     regionLabel: string
     markerHint: string
   }
+  guide: {
+    title: string
+    subtitle: string
+    welcomeMessage: string
+    typingIndicator: string
+    inputLabel: string
+    inputPlaceholder: string
+    sendLabel: string
+    quickChipsLabel: string
+    quickChips: readonly [string, string, string, string]
+    offlineNotice: string
+    goToMap: string
+    errorFallback: string
+    citedPlacesLabel: string
+  }
   sourcesScreen: {
     title: string
     backLabel: string
@@ -222,6 +237,29 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     map: {
       regionLabel: 'Mapa patrimonial de Sucre',
       markerHint: 'Toca un marcador para ver los detalles',
+    },
+    guide: {
+      title: 'Guía Lazari',
+      subtitle: 'Respuestas con datos curados de Sucre y Cal Orck’o',
+      welcomeMessage:
+        '¡Hola! Soy Lazari. Pregúntame qué lugares están abiertos, cuáles son gratis, su historia o qué grupos de dinosaurios dejaron sus huellas en Cal Orck’o.',
+      typingIndicator: 'Lazari está escribiendo…',
+      inputLabel: 'Escribe tu pregunta para Lazari',
+      inputPlaceholder: 'Pregúntale algo a Lazari…',
+      sendLabel: 'Enviar pregunta',
+      quickChipsLabel: 'Preguntas rápidas',
+      quickChips: [
+        '¿Qué está abierto ahora?',
+        'Lugares gratis',
+        '¿Qué se firmó en la Casa de la Libertad?',
+        "¿Qué dinosaurios pasaron por Cal Orck'o?",
+      ],
+      offlineNotice:
+        'Lazari necesita conexión; las historias y el audio funcionan sin internet',
+      goToMap: 'Ir al mapa',
+      errorFallback:
+        'No pude conectar con Lazari ahora mismo. Intenta de nuevo en unos segundos o explora las fichas en el mapa.',
+      citedPlacesLabel: 'Lugares relacionados',
     },
     sourcesScreen: {
       title: 'Fuentes y agradecimientos',
@@ -358,6 +396,29 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     map: {
       regionLabel: 'Sucre heritage map',
       markerHint: 'Tap a marker to inspect details',
+    },
+    guide: {
+      title: 'Guide Lazari',
+      subtitle: 'Answers grounded in curated Sucre & Cal Orck’o data',
+      welcomeMessage:
+        'Hi! I’m Lazari. Ask me what’s open right now, which places are free, their colonial stories, or which dinosaur groups left their tracks at Cal Orck’o.',
+      typingIndicator: 'Lazari is typing…',
+      inputLabel: 'Write your question for Lazari',
+      inputPlaceholder: 'Ask Lazari a question…',
+      sendLabel: 'Send question',
+      quickChipsLabel: 'Quick questions',
+      quickChips: [
+        "What's open now?",
+        'Free places',
+        'What was signed at the House of Liberty?',
+        "Which dinosaurs walked at Cal Orck'o?",
+      ],
+      offlineNotice:
+        'Lazari needs an internet connection; stories and audio work offline',
+      goToMap: 'Go to map',
+      errorFallback:
+        'Could not reach Lazari right now. Please try again shortly or explore the place cards on the map.',
+      citedPlacesLabel: 'Related places',
     },
     sourcesScreen: {
       title: 'Sources & acknowledgments',

@@ -6,7 +6,7 @@ interface DinoMascotProps {
   stage?: MascotStage
   label?: string
   levelUpActive?: boolean
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
   onLevelUpComplete?: () => void
 }
 
@@ -26,7 +26,13 @@ export function DinoMascot({
 }: DinoMascotProps) {
   const prefersReducedMotion = useReducedMotion()
   const dimensions =
-    size === 'sm' ? 'h-14 w-14' : size === 'md' ? 'h-20 w-20' : 'h-28 w-28'
+    size === 'xs'
+      ? 'h-8 w-8'
+      : size === 'sm'
+        ? 'h-12 w-12'
+        : size === 'md'
+          ? 'h-20 w-20'
+          : 'h-28 w-28'
 
   const motionState = levelUpActive
     ? 'levelUp'

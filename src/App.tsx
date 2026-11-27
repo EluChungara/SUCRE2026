@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
-import { EmptyTabScreen } from './components/EmptyTabScreen.tsx'
+import { GuideScreen } from './components/GuideScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
 import { PlaceDetail } from './components/PlaceDetail.tsx'
@@ -91,12 +91,12 @@ function App() {
               </ScreenTransition>
             ) : activeTab === 'guide' ? (
               <ScreenTransition key="guide" className="h-full w-full">
-                <EmptyTabScreen
-                  title={t.tabs.guide}
+                <GuideScreen
+                  lang={lang}
+                  t={t}
                   mascotStage={getMascotStage(progress.level)}
-                  mascotLabel={t.passport.mascotAlt(
-                    t.passport.mascotStages[getMascotStage(progress.level)],
-                  )}
+                  onOpenPlaceDetail={handleOpenPlaceDetail}
+                  onGoToMap={() => handleSelectTab('map')}
                 />
               </ScreenTransition>
             ) : (
