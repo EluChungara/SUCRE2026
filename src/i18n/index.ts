@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { PlaceCategory } from '../data/places.ts'
 
 export type Lang = 'es' | 'en'
 
@@ -6,6 +7,7 @@ export interface I18nDictionary {
   appName: string
   languageSwitcherLabel: string
   infoButtonLabel: string
+  categories: Record<PlaceCategory, string>
   tabs: {
     navLabel: string
     map: string
@@ -31,8 +33,22 @@ export interface I18nDictionary {
     expLabel: (exp: number) => string
     viewStory: string
     capture: string
-    storyComingSoon: (name: string) => string
     captureComingSoon: (name: string) => string
+  }
+  placeDetail: {
+    backLabel: string
+    listenStory: string
+    pauseStory: string
+    resumeStory: string
+    stopStory: string
+    playingStatus: string
+    pausedStatus: string
+    ttsUnavailable: string
+    storyTitle: string
+    charactersTitle: string
+    objectsTitle: string
+    funFactTitle: string
+    sourcesLink: string
   }
   map: {
     regionLabel: string
@@ -64,6 +80,11 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Seleccionar idioma',
     infoButtonLabel: 'Fuentes y agradecimientos',
+    categories: {
+      museo: 'Museo',
+      templo: 'Templo',
+      mirador: 'Mirador',
+    },
     tabs: {
       navLabel: 'Navegación principal',
       map: 'Mapa',
@@ -89,8 +110,22 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expLabel: (exp) => `+${exp} EXP`,
       viewStory: 'Ver historia',
       capture: 'Capturar',
-      storyComingSoon: (name) => `La historia completa de ${name} estará disponible pronto.`,
       captureComingSoon: (name) => `La captura por cercanía de ${name} estará disponible pronto.`,
+    },
+    placeDetail: {
+      backLabel: 'Volver al mapa',
+      listenStory: 'Escuchar historia',
+      pauseStory: 'Pausar historia',
+      resumeStory: 'Reanudar historia',
+      stopStory: 'Detener audio',
+      playingStatus: 'Reproduciendo narración',
+      pausedStatus: 'Narración en pausa',
+      ttsUnavailable: 'El audio narrado no está disponible en este navegador.',
+      storyTitle: 'Historia',
+      charactersTitle: 'Personajes',
+      objectsTitle: 'Objetos que puedes encontrar',
+      funFactTitle: 'Dato curioso',
+      sourcesLink: 'Fuentes',
     },
     map: {
       regionLabel: 'Mapa patrimonial de Sucre',
@@ -123,6 +158,11 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Select language',
     infoButtonLabel: 'Sources and credits',
+    categories: {
+      museo: 'Museum',
+      templo: 'Temple',
+      mirador: 'Viewpoint',
+    },
     tabs: {
       navLabel: 'Main navigation',
       map: 'Map',
@@ -148,8 +188,22 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expLabel: (exp) => `+${exp} EXP`,
       viewStory: 'View story',
       capture: 'Capture',
-      storyComingSoon: (name) => `The full story of ${name} will be available soon.`,
       captureComingSoon: (name) => `Proximity capture for ${name} will be available soon.`,
+    },
+    placeDetail: {
+      backLabel: 'Back to map',
+      listenStory: 'Listen to story',
+      pauseStory: 'Pause story',
+      resumeStory: 'Resume story',
+      stopStory: 'Stop audio',
+      playingStatus: 'Playing narration',
+      pausedStatus: 'Narration paused',
+      ttsUnavailable: 'Voice narration is not supported in this browser.',
+      storyTitle: 'Story',
+      charactersTitle: 'Key figures',
+      objectsTitle: 'Objects you can spot',
+      funFactTitle: 'Fun fact',
+      sourcesLink: 'Sources',
     },
     map: {
       regionLabel: 'Sucre heritage map',

@@ -9,6 +9,8 @@ import {
   captureRingVariants,
   captureShineVariants,
   cardRiseVariants,
+  cardStaggerContainerVariants,
+  chipItemVariants,
   expBounceVariants,
   mascotVariants,
   screenVariants,
@@ -197,5 +199,49 @@ export function MascotMotion({
     >
       {children}
     </motion.div>
+  )
+}
+
+interface StaggerChipListProps {
+  children: ReactNode
+  className?: string
+}
+
+/**
+ * Lista de chips que aparecen en cascada (50 ms entre elementos).
+ */
+export function StaggerChipList({ children, className }: StaggerChipListProps) {
+  const prefersReducedMotion = useReducedMotion()
+
+  return (
+    <motion.ul
+      className={className}
+      variants={prefersReducedMotion ? undefined : cardStaggerContainerVariants}
+      initial={prefersReducedMotion ? false : 'initial'}
+      animate={prefersReducedMotion ? undefined : 'animate'}
+    >
+      {children}
+    </motion.ul>
+  )
+}
+
+interface StaggerChipItemProps {
+  children: ReactNode
+  className?: string
+}
+
+/**
+ * Elemento chip individual animado dentro de StaggerChipList (220 ms).
+ */
+export function StaggerChipItem({ children, className }: StaggerChipItemProps) {
+  const prefersReducedMotion = useReducedMotion()
+
+  return (
+    <motion.li
+      className={className}
+      variants={prefersReducedMotion ? undefined : chipItemVariants}
+    >
+      {children}
+    </motion.li>
   )
 }

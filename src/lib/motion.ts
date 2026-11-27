@@ -116,6 +116,26 @@ export const cardStaggerContainerVariants: Variants = {
 }
 
 /**
+ * Chips en cascada dentro de PlaceDetail (220 ms por chip, dentro de 150–400 ms).
+ */
+export const chipItemVariants: Variants = {
+  initial: {
+    opacity: 0,
+    y: 10,
+    scale: 0.96,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.22,
+      ease: MOTION_EASE.enter,
+    },
+  },
+}
+
+/**
  * 3. Rebote elástico al ganar EXP (360 ms).
  */
 export const expBounceVariants: Variants = {

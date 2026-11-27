@@ -3,19 +3,31 @@ import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
 import { EmptyTabScreen } from './components/EmptyTabScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
+import { PlaceDetail } from './components/PlaceDetail.tsx'
 import { SourcesScreen } from './components/SourcesScreen.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
+import { places, type Place } from './data/places.ts'
 import { useLang } from './i18n/index.ts'
 
 function App() {
   const { lang, setLang, t } = useLang()
   const [activeTab, setActiveTab] = useState<AppTab>('map')
+  const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
   const [showSources, setShowSources] = useState(false)
+
+  const detailPlace: Place | null =
+    places.find((place) => place.id === detailPlaceId) ?? null
 
   const handleSelectTab = (tab: AppTab) => {
     setShowSources(false)
+    setDetailPlaceId(null)
     setActiveTab(tab)
+  }
+
+  const handleOpenPlaceDetail = (place: Place) => {
+    setShowSources(false)
+    setDetailPlaceId(place.id)
   }
 
   return (
@@ -39,9 +51,27 @@ function App() {
                   onBack={() => setShowSources(false)}
                 />
               </ScreenTransition>
+            ) : detailPlace ? (
+              <ScreenTransition
+                key={`detail-${detailPlace.id}`}
+                className="h-full w-full"
+              >
+                <PlaceDetail
+                  key={`${detailPlace.id}-${lang}`}
+                  place={detailPlace}
+                  lang={lang}
+                  t={t}
+                  onBack={() => setDetailPlaceId(null)}
+                  onOpenSources={() => setShowSources(true)}
+                />
+              </ScreenTransition>
             ) : activeTab === 'map' ? (
               <ScreenTransition key="map" className="h-full w-full">
-                <MapScreen lang={lang} t={t} />
+                <MapScreen
+                  lang={lang}
+                  t={t}
+                  onOpenPlaceDetail={handleOpenPlaceDetail}
+                />
               </ScreenTransition>
             ) : activeTab === 'guide' ? (
               <ScreenTransition key="guide" className="h-full w-full">

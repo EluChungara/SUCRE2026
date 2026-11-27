@@ -72,9 +72,10 @@ function MapBackgroundClick({ onClearSelection }: MapBackgroundClickProps) {
 interface MapScreenProps {
   lang: Lang
   t: I18nDictionary
+  onOpenPlaceDetail: (place: Place) => void
 }
 
-export function MapScreen({ lang, t }: MapScreenProps) {
+export function MapScreen({ lang, t, onOpenPlaceDetail }: MapScreenProps) {
   const [activeFilter, setActiveFilter] = useState<PlaceFilter>('all')
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const [now, setNow] = useState<Date>(() => new Date())
@@ -169,6 +170,7 @@ export function MapScreen({ lang, t }: MapScreenProps) {
               lang={lang}
               t={t}
               onClose={() => setSelectedPlaceId(null)}
+              onViewStory={onOpenPlaceDetail}
             />
           )}
         </AnimatePresence>

@@ -12,6 +12,7 @@ interface PlaceBottomCardProps {
   lang: Lang
   t: I18nDictionary
   onClose: () => void
+  onViewStory: (place: Place) => void
 }
 
 export function PlaceBottomCard({
@@ -20,8 +21,9 @@ export function PlaceBottomCard({
   lang,
   t,
   onClose,
+  onViewStory,
 }: PlaceBottomCardProps) {
-  const [noticeAction, setNoticeAction] = useState<'story' | 'capture' | null>(null)
+  const [showCaptureNotice, setShowCaptureNotice] = useState(false)
   const localized = place.content[lang]
 
   const priceText = !place.paid
@@ -29,13 +31,6 @@ export function PlaceBottomCard({
     : place.priceBs !== undefined
       ? t.placeCard.priceBs(place.priceBs)
       : null
-
-  const noticeText =
-    noticeAction === 'story'
-      ? t.placeCard.storyComingSoon(localized.name)
-      : noticeAction === 'capture'
-        ? t.placeCard.captureComingSoon(localized.name)
-        : null
 
   return (
     <SlideUpCard
@@ -74,20 +69,20 @@ export function PlaceBottomCard({
         </span>
       </div>
 
-      {noticeText && (
+      {showCaptureNotice && (
         <p
           role="status"
           aria-live="polite"
           className="mt-3 rounded-xl border border-azul-colonial/25 bg-azul-colonial-suave px-3 py-2 text-xs font-medium text-azul-colonial"
         >
-          {noticeText}
+          {t.placeCard.captureComingSoon(localized.name)}
         </p>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => setNoticeAction('story')}
+          onClick={() => onViewStory(place)}
           className="flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-azul-colonial bg-blanco-cal-puro px-3 text-sm font-semibold text-azul-colonial transition-colors duration-150 hover:bg-azul-colonial-suave"
         >
           <BookOpen className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
@@ -96,7 +91,7 @@ export function PlaceBottomCard({
 
         <button
           type="button"
-          onClick={() => setNoticeAction('capture')}
+          onClick={() => setShowCaptureNotice(true)}
           className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-terracota px-3 text-sm font-semibold text-blanco-cal-puro shadow-cta transition-[transform,background-color] duration-150 hover:bg-terracota-oscuro active:translate-y-0.5"
         >
           <Flag className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
