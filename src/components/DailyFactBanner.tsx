@@ -9,6 +9,7 @@ import {
 } from '../lib/motion.ts'
 import type { MascotStage } from '../lib/progress.ts'
 import { DinoMascot } from './DinoMascot.tsx'
+import { ImageWithSkeleton } from './ImageWithSkeleton.tsx'
 
 interface DailyFactBannerProps {
   fact: DailyFact
@@ -79,12 +80,9 @@ export function DailyFactBanner({
 
         {fact.image && (
           <figure className="mt-3 overflow-hidden rounded-2xl border border-borde-cal bg-blanco-cal-calido">
-            <img
-              src={fact.image.url}
-              alt={fact.image.alt[lang]}
-              loading="lazy"
-              className="h-36 w-full bg-blanco-cal-calido object-cover"
-            />
+            <div className="h-36 w-full">
+              <ImageWithSkeleton src={fact.image.url} alt={fact.image.alt[lang]} />
+            </div>
             <figcaption className="px-3 py-1 text-[10px] text-texto-secundario">
               {t.placeDetail.photoCreditPrefix} {fact.image.credit} ({fact.image.license})
             </figcaption>

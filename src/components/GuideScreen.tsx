@@ -321,7 +321,7 @@ export function GuideScreen({
           )
         })}
 
-        {/* Indicador "Lazari está escribiendo…" */}
+        {/* Indicador "Lazari está escribiendo…" + skeleton de respuesta */}
         {isTyping && (
           <motion.div
             role="status"
@@ -333,31 +333,41 @@ export function GuideScreen({
                 ? REDUCED_MOTION_TRANSITION
                 : { duration: MOTION_DURATION.press, ease: MOTION_EASE.enter }
             }
-            className="flex items-center gap-2"
+            className="space-y-2"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal-puro">
-              <DinoMascot stage={mascotStage} label="Lazari" size="xs" />
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal-puro">
+                <DinoMascot stage={mascotStage} label="Lazari" size="xs" />
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border-2 border-borde-cal bg-blanco-cal-puro px-3.5 py-2.5 text-xs font-semibold text-texto-secundario shadow-card">
+                <span>{t.guide.typingIndicator}</span>
+                {!prefersReducedMotion && (
+                  <span className="inline-flex gap-1" aria-hidden="true">
+                    {[0, 0.1, 0.2].map((delay) => (
+                      <motion.span
+                        key={delay}
+                        className="h-1.5 w-1.5 rounded-full bg-terracota"
+                        animate={{ y: [0, -3, 0] }}
+                        transition={{
+                          duration: 0.36,
+                          delay,
+                          repeat: Infinity,
+                          repeatDelay: 0.35,
+                          ease: 'easeInOut',
+                        }}
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border-2 border-borde-cal bg-blanco-cal-puro px-3.5 py-2.5 text-xs font-semibold text-texto-secundario shadow-card">
-              <span>{t.guide.typingIndicator}</span>
-              {!prefersReducedMotion && (
-                <span className="inline-flex gap-1" aria-hidden="true">
-                  {[0, 0.1, 0.2].map((delay) => (
-                    <motion.span
-                      key={delay}
-                      className="h-1.5 w-1.5 rounded-full bg-terracota"
-                      animate={{ y: [0, -3, 0] }}
-                      transition={{
-                        duration: 0.36,
-                        delay,
-                        repeat: Infinity,
-                        repeatDelay: 0.35,
-                        ease: 'easeInOut',
-                      }}
-                    />
-                  ))}
-                </span>
-              )}
+
+            <div
+              aria-hidden="true"
+              className="ml-11 max-w-[78%] space-y-2 rounded-2xl border border-borde-cal bg-blanco-cal-puro/90 p-3"
+            >
+              <div className="h-3 w-5/6 animate-pulse rounded-full bg-blanco-cal-calido" />
+              <div className="h-3 w-2/3 animate-pulse rounded-full bg-blanco-cal-calido" />
             </div>
           </motion.div>
         )}

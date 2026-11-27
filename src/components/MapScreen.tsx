@@ -15,8 +15,9 @@ import {
   type ProgressState,
 } from '../lib/progress.ts'
 import { getPlaceOpenStatus, type PlaceOpenStatus } from '../lib/schedule.ts'
-import { MapFilters } from './MapFilters.tsx'
 import { CaptureCamera } from './CaptureCamera.tsx'
+import { DinoMascot } from './DinoMascot.tsx'
+import { MapFilters } from './MapFilters.tsx'
 import { PlaceBottomCard } from './PlaceBottomCard.tsx'
 import { ProximityBanner } from './ProximityBanner.tsx'
 
@@ -238,12 +239,25 @@ export function MapScreen({
 
         {filteredPlaces.length === 0 && (
           <div className="mt-2 px-3">
-            <p
+            <div
               role="status"
-              className="pointer-events-auto rounded-xl border-2 border-borde-cal bg-blanco-cal-puro/95 px-3 py-2 text-xs font-semibold text-texto shadow-card"
+              className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border-2 border-borde-cal bg-blanco-cal-puro/95 p-3 shadow-card"
             >
-              {t.filters.emptyNotice}
-            </p>
+              <DinoMascot stage={levelInfo.stage} label="Lazari" size="xs" />
+              <p className="min-w-0 flex-1 text-xs font-semibold text-texto">
+                {t.filters.emptyNotice}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  onConsumeFocusedPlace?.()
+                  setActiveFilter('all')
+                }}
+                className="min-h-11 shrink-0 rounded-xl bg-azul-colonial px-3 text-xs font-bold text-blanco-cal-puro"
+              >
+                {t.filters.showAllButton}
+              </button>
+            </div>
           </div>
         )}
       </div>

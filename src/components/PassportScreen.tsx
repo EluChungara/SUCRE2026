@@ -27,7 +27,12 @@ import { DemoQrCode } from './DemoQrCode.tsx'
 import { DinoFootprint } from './DinoFootprint.tsx'
 import { DinoGuideIllustration } from './DinoGuideIllustration.tsx'
 import { DinoMascot } from './DinoMascot.tsx'
-import { CaptureGlow, ExpBadgeMotion } from './motion/MotionPrimitives.tsx'
+import {
+  CaptureGlow,
+  ExpBadgeMotion,
+  StaggerChipItem,
+  StaggerChipList,
+} from './motion/MotionPrimitives.tsx'
 
 interface PassportScreenProps {
   progress: ProgressState
@@ -275,7 +280,7 @@ export function PassportScreen({
             {siteInfo.ichnologyNote}
           </p>
 
-          <ul className="mt-3 space-y-2.5">
+          <StaggerChipList className="mt-3 space-y-2.5">
             {dinoGuides.map((guide) => {
               const badgeProg = getBadgeProgress(progress, guide.unlockedByBadge)
               const isUnlocked = badgeProg.unlocked
@@ -284,7 +289,7 @@ export function PassportScreen({
               const badgeTitle = t.passport.badges[guide.unlockedByBadge].title
 
               return (
-                <li key={guide.id}>
+                <StaggerChipItem key={guide.id}>
                   <CaptureGlow
                     captured={isNewlyUnlocked}
                     className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
@@ -361,10 +366,10 @@ export function PassportScreen({
                       )}
                     </div>
                   </CaptureGlow>
-                </li>
+                </StaggerChipItem>
               )
             })}
-          </ul>
+          </StaggerChipList>
 
           <div className="mt-3 rounded-xl border border-borde-cal bg-blanco-cal px-3 py-2.5 text-xs leading-relaxed text-texto-secundario">
             <p className="font-semibold text-azul-colonial">
@@ -382,6 +387,15 @@ export function PassportScreen({
               {t.passport.placesGridTitle(progress.captured.length, places.length)}
             </h2>
           </div>
+
+          {progress.captured.length === 0 && (
+            <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-dorado/60 bg-dorado-suave/60 p-3">
+              <DinoMascot stage={levelInfo.stage} label="Lazari" size="xs" />
+              <p className="text-xs leading-snug font-medium text-texto">
+                {t.passport.emptyCapturedHint}
+              </p>
+            </div>
+          )}
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {places.map((place) => {

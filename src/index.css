@@ -78,6 +78,15 @@
   [role="button"],
   a {
     cursor: pointer;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:active {
+    transform: scale(0.97);
   }
 
   :where(button, a, input, select, textarea, [tabindex]):focus-visible {
@@ -129,5 +138,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:active {
+    transform: none !important;
   }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
+import { ConfettiBurst } from './components/ConfettiBurst.tsx'
 import { DailyFactBanner } from './components/DailyFactBanner.tsx'
 import { GuideScreen } from './components/GuideScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
@@ -30,6 +31,7 @@ function App() {
   const [showSources, setShowSources] = useState(false)
   const [pendingLevelUpAnim, setPendingLevelUpAnim] = useState(false)
   const [recentUnlockedBadges, setRecentUnlockedBadges] = useState<BadgeId[]>([])
+  const [confettiKey, setConfettiKey] = useState(0)
   const [showDailyFact, setShowDailyFact] = useState<boolean>(
     () => !hasSeenDailyFactToday(),
   )
@@ -58,6 +60,9 @@ function App() {
     }
     if (result.newBadges.length > 0) {
       setRecentUnlockedBadges(result.newBadges)
+    }
+    if (result.leveledUp || result.newBadges.length > 0) {
+      setConfettiKey((prev) => prev + 1)
     }
     return result
   }
@@ -154,6 +159,8 @@ function App() {
               </ScreenTransition>
             )}
           </AnimatePresence>
+
+          <ConfettiBurst triggerKey={confettiKey} />
 
           <AnimatePresence>
             {showDailyFact && (

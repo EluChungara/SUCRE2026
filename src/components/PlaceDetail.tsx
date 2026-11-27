@@ -26,6 +26,7 @@ import {
   stopSpeech,
   type TtsState,
 } from '../lib/tts.ts'
+import { ImageWithSkeleton } from './ImageWithSkeleton.tsx'
 import { PlaceStatusBadge } from './PlaceStatusBadge.tsx'
 import {
   SlideUpCard,
@@ -161,11 +162,10 @@ export function PlaceDetail({
                   className="w-full shrink-0 snap-center overflow-hidden rounded-2xl border-2 border-dorado/50 bg-azul-colonial-oscuro"
                 >
                   <div className="aspect-[16/10] w-full bg-azul-colonial-oscuro">
-                    <img
+                    <ImageWithSkeleton
                       src={img.url}
                       alt={img.alt[lang]}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
+                      skeletonClassName="bg-azul-colonial-oscuro"
                     />
                   </div>
                   <figcaption className="px-3 py-1.5 text-[11px] leading-snug text-blanco-cal/90">

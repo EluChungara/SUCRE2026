@@ -30,6 +30,7 @@ export interface I18nDictionary {
     free: string
     museums: string
     emptyNotice: string
+    showAllButton: string
   }
   status: {
     open: string
@@ -86,6 +87,7 @@ export interface I18nDictionary {
     placesGridTitle: (capturedCount: number, totalCount: number) => string
     capturedLabel: string
     pendingLabel: string
+    emptyCapturedHint: string
     badgesTitle: string
     badges: Record<BadgeId, { title: string; requirement: string; unlocks: string }>
     badgeUnlocked: string
@@ -197,6 +199,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       free: 'Gratis',
       museums: 'Museos',
       emptyNotice: 'No hay lugares que coincidan con este filtro.',
+      showAllButton: 'Ver todos',
     },
     status: {
       open: 'Abierto ahora',
@@ -261,6 +264,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
         `Lugares (${capturedCount}/${totalCount})`,
       capturedLabel: 'Capturado',
       pendingLabel: 'Pendiente',
+      emptyCapturedHint:
+        'Aún no registraste huellas. Toca un lugar en el mapa o usa "Simular llegada" para empezar tu aventura con Lazari.',
       badgesTitle: 'Medallas',
       badges: {
         'primera-huella': {
@@ -399,6 +404,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       free: 'Free',
       museums: 'Museums',
       emptyNotice: 'No places match this filter.',
+      showAllButton: 'Show all',
     },
     status: {
       open: 'Open now',
@@ -463,6 +469,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
         `Places (${capturedCount}/${totalCount})`,
       capturedLabel: 'Captured',
       pendingLabel: 'Pending',
+      emptyCapturedHint:
+        'No tracks stamped yet. Tap a landmark on the map or try "Simulate arrival" to start your journey with Lazari.',
       badgesTitle: 'Badges',
       badges: {
         'primera-huella': {
