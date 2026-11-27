@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { places } from '../data/places.js'
+import { evaluateQuiz, generatePlaceQuiz } from './placeQuiz.js'
 import {
   capturePlace,
   createInitialProgress,
@@ -133,5 +134,67 @@ describe('progress.ts', () => {
 
     storage.setItem('sucrequest:progress', '{bad json')
     assert.deepEqual(loadProgress(storage), createInitialProgress())
+  })
+
+  it('diferencia captura real y simulada y promueve simulada a real sin duplicar EXP', () => {
+    const casa = places.find((p) => p.id === 'casa-de-la-libertad')!
+    const initial = createInitialProgress()
+
+    const sim = capturePlace(
+      initial,
+      casa,
+      new Date('2026-11-27T15:00:00Z'),
+      places,
+      'simulada',
+    )
+    assert.equal(sim.addedExp, 200)
+    assert.equal(sim.nextState.captured[0].captureType, 'simulada')
+
+    const upgraded = capturePlace(
+      sim.nextState,
+      casa,
+      new Date('2026-11-27T15:10:00Z'),
+      places,
+      'real',
+    )
+    assert.equal(upgraded.alreadyCaptured, true)
+    assert.equal(upgraded.addedExp, 0)
+    assert.equal(upgraded.nextState.exp, 200)
+    assert.equal(upgraded.nextState.captured[0].captureType, 'real')
+  })
+
+  it('genera 3 preguntas deterministas desde places.ts y aprueba con 2 de 3', () => {
+    for (const place of places) {
+      const qsEs = generatePlaceQuiz(place, 'es')
+      const qsEn = generatePlaceQuiz(place, 'en')
+      assert.equal(qsEs.length, 3)
+      assert.equal(qsEn.length, 3)
+
+      for (const q of qsEs) {
+        assert.equal(q.options.length, 4)
+        assert.ok(q.correctIndex >= 0 && q.correctIndex < 4)
+      }
+
+      // Determinista entre ejecuciones
+      assert.deepEqual(generatePlaceQuiz(place, 'es'), qsEs)
+
+      const twoCorrect = [
+        qsEs[0].correctIndex,
+        qsEs[1].correctIndex,
+        (qsEs[2].correctIndex + 1) % 4,
+      ]
+      const evalPass = evaluateQuiz(qsEs, twoCorrect)
+      assert.equal(evalPass.score, 2)
+      assert.equal(evalPass.passed, true)
+
+      const oneCorrect = [
+        qsEs[0].correctIndex,
+        (qsEs[1].correctIndex + 1) % 4,
+        (qsEs[2].correctIndex + 1) % 4,
+      ]
+      const evalFail = evaluateQuiz(qsEs, oneCorrect)
+      assert.equal(evalFail.score, 1)
+      assert.equal(evalFail.passed, false)
+    }
   })
 })

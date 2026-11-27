@@ -26,7 +26,12 @@ import {
   saveExplorerProfile,
   type ExplorerProfile,
 } from './lib/profile.js'
-import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.js'
+import {
+  getMascotStage,
+  type BadgeId,
+  type CaptureResult,
+  type CaptureType,
+} from './lib/progress.js'
 import { useOnlineStatus } from './lib/useOnlineStatus.js'
 import { useProgress } from './lib/useProgress.js'
 import { usePwaInstall } from './lib/usePwaInstall.js'
@@ -82,8 +87,11 @@ function App() {
     setDetailPlaceId(place.id)
   }
 
-  const handleCapturePlace = (place: Place): CaptureResult => {
-    const result = registerCapture(place)
+  const handleCapturePlace = (
+    place: Place,
+    captureType: CaptureType = 'real',
+  ): CaptureResult => {
+    const result = registerCapture(place, captureType)
     if (result.leveledUp) {
       setPendingLevelUpAnim(true)
     }

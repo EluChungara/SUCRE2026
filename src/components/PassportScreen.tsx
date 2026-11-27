@@ -506,6 +506,19 @@ export function PassportScreen({
                         ? `${t.passport.capturedLabel} · ${formatCapturedDate(entry.capturedAt, lang)}`
                         : t.passport.pendingLabel}
                     </p>
+                    {isCaptured && (
+                      <span
+                        className={`mt-1.5 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          entry.captureType === 'simulada'
+                            ? 'bg-azul-colonial-suave text-azul-colonial'
+                            : 'bg-exito-suave text-exito'
+                        }`}
+                      >
+                        {entry.captureType === 'simulada'
+                          ? t.passport.quizVisitBadge
+                          : t.passport.realVisitBadge}
+                      </span>
+                    )}
                   </div>
                 </button>
               )

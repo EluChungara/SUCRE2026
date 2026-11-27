@@ -119,11 +119,26 @@ export interface I18nDictionary {
   proximity: {
     bannerTitle: (distanceMeters: number, placeName: string) => string
     captureButton: string
+    startQuizButton: string
+    simulatedHint: string
     capturedDone: string
     alreadyCaptured: string
     levelUpTitle: (level: number) => string
     viewPassport: string
     dismiss: string
+  }
+  quiz: {
+    badge: string
+    subtitle: (passScore: number, total: number) => string
+    questionCounter: (current: number, total: number) => string
+    readPlace: string
+    finish: string
+    passedTitle: string
+    passedBody: string
+    failedTitle: string
+    failedBody: (passScore: number) => string
+    scoreSummary: (score: number, total: number) => string
+    retry: string
   }
   passport: {
     title: string
@@ -135,6 +150,8 @@ export interface I18nDictionary {
     mascotAlt: (stageName: string) => string
     placesGridTitle: (capturedCount: number, totalCount: number) => string
     capturedLabel: string
+    realVisitBadge: string
+    quizVisitBadge: string
     pendingLabel: string
     emptyCapturedHint: string
     badgesTitle: string
@@ -348,11 +365,28 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       bannerTitle: (distanceMeters, placeName) =>
         `Estás a ${distanceMeters} m de ${placeName}`,
       captureButton: 'Capturar',
+      startQuizButton: 'Responder quiz para ganar EXP',
+      simulatedHint: 'Visita simulada · Aprueba 2 de 3 preguntas para sumar EXP',
       capturedDone: '¡Huella registrada!',
       alreadyCaptured: 'Ya tienes este sello en tu Pasaporte.',
       levelUpTitle: (level) => `¡Lazari subió a nivel ${level}!`,
       viewPassport: 'Ver Pasaporte',
       dismiss: 'Cerrar aviso de cercanía',
+    },
+    quiz: {
+      badge: 'Quiz de visita simulada',
+      subtitle: (passScore, total) =>
+        `Responde al menos ${passScore} de ${total} correctamente para ganar la EXP.`,
+      questionCounter: (current, total) => `Pregunta ${current} de ${total}`,
+      readPlace: 'Leer ficha',
+      finish: 'Ver resultado',
+      passedTitle: '¡Quiz aprobado!',
+      passedBody: 'Registrado en tu Pasaporte como "Aprendido con quiz".',
+      failedTitle: 'Casi lo logras',
+      failedBody: (passScore) =>
+        `Necesitas al menos ${passScore} aciertos para sumar la EXP. Puedes leer la ficha del lugar y volver a intentarlo.`,
+      scoreSummary: (score, total) => `Puntaje: ${score} de ${total}`,
+      retry: 'Reintentar',
     },
     passport: {
       title: 'Pasaporte',
@@ -369,6 +403,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       placesGridTitle: (capturedCount, totalCount) =>
         `Lugares (${capturedCount}/${totalCount})`,
       capturedLabel: 'Capturado',
+      realVisitBadge: 'Visita real',
+      quizVisitBadge: 'Aprendido con quiz',
       pendingLabel: 'Pendiente',
       emptyCapturedHint:
         'Aún no registraste huellas. Toca un lugar en el mapa o usa "Simular llegada" para empezar tu aventura con Lazari.',
@@ -610,11 +646,28 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       bannerTitle: (distanceMeters, placeName) =>
         `You are ${distanceMeters} m from ${placeName}`,
       captureButton: 'Capture',
+      startQuizButton: 'Take quiz to earn EXP',
+      simulatedHint: 'Simulated visit · Pass 2 of 3 questions to earn EXP',
       capturedDone: 'Track stamped!',
       alreadyCaptured: 'You already have this stamp in your Passport.',
       levelUpTitle: (level) => `Lazari reached Level ${level}!`,
       viewPassport: 'View Passport',
       dismiss: 'Dismiss proximity notice',
+    },
+    quiz: {
+      badge: 'Simulated visit quiz',
+      subtitle: (passScore, total) =>
+        `Answer at least ${passScore} of ${total} correctly to earn the EXP.`,
+      questionCounter: (current, total) => `Question ${current} of ${total}`,
+      readPlace: 'Read story',
+      finish: 'Check score',
+      passedTitle: 'Quiz passed!',
+      passedBody: 'Stamped in your Passport as "Learned via quiz".',
+      failedTitle: 'Almost there',
+      failedBody: (passScore) =>
+        `You need at least ${passScore} correct answers to earn EXP. Read the place card and try again.`,
+      scoreSummary: (score, total) => `Score: ${score} of ${total}`,
+      retry: 'Try again',
     },
     passport: {
       title: 'Passport',
@@ -631,6 +684,8 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       placesGridTitle: (capturedCount, totalCount) =>
         `Places (${capturedCount}/${totalCount})`,
       capturedLabel: 'Captured',
+      realVisitBadge: 'Real visit',
+      quizVisitBadge: 'Learned via quiz',
       pendingLabel: 'Pending',
       emptyCapturedHint:
         'No tracks stamped yet. Tap a landmark on the map or try "Simulate arrival" to start your journey with Lazari.',

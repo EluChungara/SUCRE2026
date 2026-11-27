@@ -8,9 +8,12 @@ export type BadgeId =
 
 export type MascotStage = LazariStageId
 
+export type CaptureType = 'real' | 'simulada'
+
 export interface CapturedPlace {
   id: string
   capturedAt: string
+  captureType: CaptureType
 }
 
 export interface ProgressState {
@@ -182,7 +185,7 @@ export function getBadgeProgress(
   return { current, target: 5, percent: Math.round((current / 5) * 100), unlocked: current >= 5 }
 }
 
-function buildProgressState(
+export function buildProgressState(
   captured: readonly CapturedPlace[],
   allPlaces: readonly Place[] = places,
 ): ProgressState {
@@ -193,7 +196,11 @@ function buildProgressState(
   for (const item of captured) {
     if (!seen.has(item.id) && placeMap.has(item.id)) {
       seen.add(item.id)
-      uniqueCaptured.push(item)
+      uniqueCaptured.push({
+        id: item.id,
+        capturedAt: item.capturedAt,
+        captureType: item.captureType === 'simulada' ? 'simulada' : 'real',
+      })
     }
   }
 
@@ -226,16 +233,43 @@ export function isPlaceCaptured(state: ProgressState, placeId: string): boolean 
   return state.captured.some((entry) => entry.id === placeId)
 }
 
+export function getCapturedPlace(
+  state: ProgressState,
+  placeId: string,
+): CapturedPlace | undefined {
+  return state.captured.find((entry) => entry.id === placeId)
+}
+
 /**
  * Registra la captura de un lugar. Otorga `place.exp` una sola vez por lugar.
+ * Diferencia entre captura "real" (GPS < 60 m o cámara IA) y "simulada" (aprobando quiz).
  */
 export function capturePlace(
   state: ProgressState,
   place: Place,
   now: Date = new Date(),
   allPlaces: readonly Place[] = places,
+  captureType: CaptureType = 'real',
 ): CaptureResult {
-  if (isPlaceCaptured(state, place.id)) {
+  const existing = getCapturedPlace(state, place.id)
+  if (existing) {
+    if (existing.captureType === 'simulada' && captureType === 'real') {
+      const upgraded = state.captured.map((entry) =>
+        entry.id === place.id
+          ? { ...entry, captureType: 'real' as const, capturedAt: now.toISOString() }
+          : entry,
+      )
+      return {
+        nextState: buildProgressState(upgraded, allPlaces),
+        addedExp: 0,
+        alreadyCaptured: true,
+        previousLevel: state.level,
+        newLevel: state.level,
+        leveledUp: false,
+        newBadges: [],
+      }
+    }
+
     return {
       nextState: state,
       addedExp: 0,
@@ -249,7 +283,7 @@ export function capturePlace(
 
   const nextCaptured: CapturedPlace[] = [
     ...state.captured,
-    { id: place.id, capturedAt: now.toISOString() },
+    { id: place.id, capturedAt: now.toISOString(), captureType },
   ]
   const nextState = buildProgressState(nextCaptured, allPlaces)
   const previousBadges = new Set(state.badges)
@@ -305,13 +339,21 @@ export function loadProgress(
       return createInitialProgress()
     }
 
-    const validEntries = (parsed as { captured: unknown[] }).captured.filter(
-      (item): item is CapturedPlace =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as { id?: unknown }).id === 'string' &&
-        typeof (item as { capturedAt?: unknown }).capturedAt === 'string',
-    )
+    const validEntries: CapturedPlace[] = (
+      parsed as { captured: unknown[] }
+    ).captured
+      .filter(
+        (item): item is { id: string; capturedAt: string; captureType?: unknown } =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof (item as { id?: unknown }).id === 'string' &&
+          typeof (item as { capturedAt?: unknown }).capturedAt === 'string',
+      )
+      .map((item) => ({
+        id: item.id,
+        capturedAt: item.capturedAt,
+        captureType: item.captureType === 'simulada' ? 'simulada' : 'real',
+      }))
 
     return buildProgressState(validEntries, allPlaces)
   } catch {

@@ -12,6 +12,7 @@ import {
 
 interface ProximityBannerProps {
   match: ProximityMatch
+  isSimulated?: boolean
   alreadyCaptured: boolean
   captureResult: CaptureResult | null
   lang: Lang
@@ -23,6 +24,7 @@ interface ProximityBannerProps {
 
 export function ProximityBanner({
   match,
+  isSimulated = false,
   alreadyCaptured,
   captureResult,
   lang,
@@ -79,6 +81,12 @@ export function ProximityBanner({
                 </div>
               )}
 
+              {!justCaptured && !alreadyCaptured && isSimulated && (
+                <p className="mt-1 text-xs font-medium text-azul-colonial">
+                  {t.proximity.simulatedHint}
+                </p>
+              )}
+
               {!justCaptured && alreadyCaptured && (
                 <p className="mt-1 text-xs font-medium text-texto-secundario">
                   {t.proximity.alreadyCaptured}
@@ -126,7 +134,9 @@ export function ProximityBanner({
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-terracota px-4 text-sm font-bold text-blanco-cal-puro shadow-cta transition-[transform,background-color] duration-150 hover:bg-terracota-oscuro active:translate-y-0.5"
             >
               <Flag className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
-              <span>{t.proximity.captureButton}</span>
+              <span>
+                {isSimulated ? t.proximity.startQuizButton : t.proximity.captureButton}
+              </span>
             </button>
           ) : (
             <button

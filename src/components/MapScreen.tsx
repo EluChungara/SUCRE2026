@@ -12,6 +12,7 @@ import {
   getLevelProgress,
   isPlaceCaptured,
   type CaptureResult,
+  type CaptureType,
   type ProgressState,
 } from '../lib/progress.ts'
 import { getPlaceOpenStatus, type PlaceOpenStatus } from '../lib/schedule.ts'
@@ -20,6 +21,7 @@ import { DinoMascot } from './DinoMascot.tsx'
 import { MapFilters } from './MapFilters.tsx'
 import { MapLegend } from './MapLegend.tsx'
 import { PlaceBottomCard } from './PlaceBottomCard.tsx'
+import { PlaceQuizModal } from './PlaceQuizModal.tsx'
 import { ProximityBanner } from './ProximityBanner.tsx'
 
 const PLAZA_25_DE_MAYO: [number, number] = [-19.0476, -65.2596]
@@ -119,7 +121,7 @@ interface MapScreenProps {
   progress: ProgressState
   focusedPlaceId?: string | null
   onConsumeFocusedPlace?: () => void
-  onCapturePlace: (place: Place) => CaptureResult
+  onCapturePlace: (place: Place, captureType?: CaptureType) => CaptureResult
   onOpenPlaceDetail: (place: Place) => void
   onOpenPassport: () => void
 }
@@ -141,6 +143,7 @@ export function MapScreen({
   const [captureResult, setCaptureResult] = useState<CaptureResult | null>(null)
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraProximity, setCameraProximity] = useState<ProximityMatch | null>(null)
+  const [quizPlace, setQuizPlace] = useState<Place | null>(null)
   const [legendOpen, setLegendOpen] = useState(false)
   const [now, setNow] = useState<Date>(() => new Date())
 
@@ -194,21 +197,24 @@ export function MapScreen({
     setCaptureResult(null)
   }
 
+  const isSimulatedActive = simulatedMatch !== null
+
   const handleCaptureActiveMatch = () => {
     if (!activeProximityMatch) {
       return
     }
-    setCameraProximity(activeProximityMatch)
-    setCameraOpen(true)
+    if (isSimulatedActive) {
+      setQuizPlace(activeProximityMatch.place)
+      return
+    }
+    // Proximidad GPS real (< 60 m): otorga EXP directamente
+    const res = onCapturePlace(activeProximityMatch.place, 'real')
+    setCaptureResult(res)
   }
 
   const handleOpenCameraFromCard = (place: Place) => {
     const matched =
-      activeProximityMatch && activeProximityMatch.place.id === place.id
-        ? activeProximityMatch
-        : gpsMatch && gpsMatch.place.id === place.id
-          ? gpsMatch
-          : null
+      gpsMatch && gpsMatch.place.id === place.id ? gpsMatch : null
     setCameraProximity(matched)
     setCameraOpen(true)
   }
@@ -334,8 +340,9 @@ export function MapScreen({
         <AnimatePresence mode="wait">
           {activeProximityMatch && (
             <ProximityBanner
-              key={`prox-${activeProximityMatch.place.id}`}
+              key={`prox-${activeProximityMatch.place.id}-${isSimulatedActive ? 'sim' : 'gps'}`}
               match={activeProximityMatch}
+              isSimulated={isSimulatedActive}
               alreadyCaptured={isPlaceCaptured(
                 progress,
                 activeProximityMatch.place.id,
@@ -371,19 +378,38 @@ export function MapScreen({
           mode="capture"
           lang={lang}
           t={t}
-          proximityMatch={cameraProximity ?? activeProximityMatch}
+          proximityMatch={cameraProximity ?? gpsMatch}
           onClose={() => {
             setCameraOpen(false)
             setCameraProximity(null)
           }}
           onCapturePlace={(place) => {
-            const res = onCapturePlace(place)
+            const res = onCapturePlace(place, 'real')
             setCaptureResult(res)
             return res
           }}
           onOpenPlaceDetail={onOpenPlaceDetail}
         />
       )}
+
+      <AnimatePresence>
+        {quizPlace && (
+          <PlaceQuizModal
+            key={`quiz-${quizPlace.id}-${lang}`}
+            place={quizPlace}
+            lang={lang}
+            t={t}
+            onPass={(place) => {
+              const res = onCapturePlace(place, 'simulada')
+              setCaptureResult(res)
+              return res
+            }}
+            onReadPlace={onOpenPlaceDetail}
+            onOpenPassport={onOpenPassport}
+            onClose={() => setQuizPlace(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   )
 }
