@@ -4,13 +4,33 @@ import {
   Clock,
   ExternalLink,
   Image,
-  Map,
+  Map as MapIcon,
   Sparkles,
 } from 'lucide-react'
 import { calOrckoScienceSources } from '../data/dinos.ts'
-import { places } from '../data/places.ts'
+import { places, type PlaceImage } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import { DinoFootprint } from './DinoFootprint.tsx'
+
+function collectUniquePhotoCredits(): PlaceImage[] {
+  const map = new Map<string, PlaceImage>()
+  for (const place of places) {
+    for (const img of place.images ?? []) {
+      map.set(img.url, img)
+    }
+    for (const character of place.content.es.characters) {
+      if (character.image) {
+        map.set(character.image.url, character.image)
+      }
+    }
+    for (const obj of place.content.es.objects) {
+      if (obj.image) {
+        map.set(obj.image.url, obj.image)
+      }
+    }
+  }
+  return Array.from(map.values())
+}
 
 interface SourcesScreenProps {
   lang: Lang
@@ -20,6 +40,7 @@ interface SourcesScreenProps {
 
 export function SourcesScreen({ lang, t, onBack }: SourcesScreenProps) {
   const { sourcesScreen } = t
+  const photoCredits = collectUniquePhotoCredits()
 
   return (
     <section
@@ -111,6 +132,46 @@ export function SourcesScreen({ lang, t, onBack }: SourcesScreenProps) {
           </ul>
         </div>
 
+        {photoCredits.length > 0 && (
+          <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+            <div className="flex items-center gap-2">
+              <Image
+                className="h-5 w-5 shrink-0 text-azul-colonial"
+                strokeWidth={2.2}
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-lg font-bold text-texto">
+                {sourcesScreen.photoCreditsTitle}
+              </h2>
+            </div>
+
+            <ul className="mt-3 space-y-1.5">
+              {photoCredits.map((img) => (
+                <li key={img.url}>
+                  <a
+                    href={img.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs font-medium text-azul-colonial underline decoration-azul-colonial/40 underline-offset-2 transition-colors duration-150 hover:bg-azul-colonial-suave"
+                  >
+                    <span className="break-words">
+                      <strong className="font-semibold text-texto">
+                        {img.alt[lang]}
+                      </strong>{' '}
+                      — {img.credit} ({img.license})
+                    </span>
+                    <ExternalLink
+                      className="h-4 w-4 shrink-0 text-terracota"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
           <h2 className="font-display text-lg font-bold text-texto">
             {sourcesScreen.creditsTitle}
@@ -118,7 +179,7 @@ export function SourcesScreen({ lang, t, onBack }: SourcesScreenProps) {
 
           <ul className="mt-3 space-y-3 text-sm text-texto-secundario">
             <li className="flex items-start gap-2.5">
-              <Map
+              <MapIcon
                 className="mt-0.5 h-5 w-5 shrink-0 text-azul-colonial"
                 strokeWidth={2.2}
                 aria-hidden="true"

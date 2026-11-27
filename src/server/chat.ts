@@ -154,8 +154,12 @@ function scorePlace(place: Place, tokens: readonly string[], lang: ChatLang): nu
   const localized = place.content[lang]
   const nameNorm = normalizeText(localized.name)
   const storyNorm = normalizeText(localized.story)
-  const charactersNorm = normalizeText(localized.characters.join(' '))
-  const objectsNorm = normalizeText(localized.objects.join(' '))
+  const charactersNorm = normalizeText(
+    localized.characters.map((c) => `${c.name} ${c.description}`).join(' '),
+  )
+  const objectsNorm = normalizeText(
+    localized.objects.map((o) => `${o.name} ${o.description}`).join(' '),
+  )
   const funFactNorm = normalizeText(localized.funFact)
   const categoryNorm = normalizeText(place.category)
 
@@ -290,9 +294,11 @@ export function buildDeterministicContext(
     lines.push(`${lang === 'es' ? 'EXP' : 'EXP'}: +${place.exp}`)
     lines.push(`${lang === 'es' ? 'Historia' : 'Story'}: ${localized.story}`)
     lines.push(
-      `${lang === 'es' ? 'Personajes' : 'Characters'}: ${localized.characters.join(', ')}`,
+      `${lang === 'es' ? 'Personajes' : 'Characters'}: ${localized.characters.map((c) => c.name).join(', ')}`,
     )
-    lines.push(`${lang === 'es' ? 'Objetos' : 'Objects'}: ${localized.objects.join(', ')}`)
+    lines.push(
+      `${lang === 'es' ? 'Objetos' : 'Objects'}: ${localized.objects.map((o) => o.name).join(', ')}`,
+    )
     lines.push(`${lang === 'es' ? 'Dato curioso' : 'Fun fact'}: ${localized.funFact}`)
 
     return lines.join('\n')

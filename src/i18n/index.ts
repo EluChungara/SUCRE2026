@@ -105,6 +105,9 @@ export interface I18nDictionary {
     objectsTitle: string
     funFactTitle: string
     sourcesLink: string
+    closeEntityCard: string
+    photoCreditPrefix: string
+    photosGalleryLabel: string
   }
   map: {
     regionLabel: string
@@ -130,6 +133,7 @@ export interface I18nDictionary {
     backLabel: string
     byPlaceTitle: string
     calOrckoScienceTitle: string
+    photoCreditsTitle: string
     creditsTitle: string
     credits: {
       osmTitle: string
@@ -279,6 +283,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       objectsTitle: 'Objetos que puedes encontrar',
       funFactTitle: 'Dato curioso',
       sourcesLink: 'Fuentes',
+      closeEntityCard: 'Cerrar detalle',
+      photoCreditPrefix: 'Foto:',
+      photosGalleryLabel: 'Galería de imágenes del lugar',
     },
     map: {
       regionLabel: 'Mapa patrimonial de Sucre',
@@ -312,6 +319,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       backLabel: 'Volver',
       byPlaceTitle: 'Fuentes por lugar',
       calOrckoScienceTitle: "Ciencia de Cal Orck'o",
+      photoCreditsTitle: 'Créditos de fotografías (Wikimedia Commons)',
       creditsTitle: 'Créditos y tecnología',
       credits: {
         osmTitle: 'OpenStreetMap',
@@ -462,6 +470,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       objectsTitle: 'Objects you can spot',
       funFactTitle: 'Fun fact',
       sourcesLink: 'Sources',
+      closeEntityCard: 'Close details',
+      photoCreditPrefix: 'Photo:',
+      photosGalleryLabel: 'Place photo gallery',
     },
     map: {
       regionLabel: 'Sucre heritage map',
@@ -495,6 +506,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       backLabel: 'Back',
       byPlaceTitle: 'Sources by place',
       calOrckoScienceTitle: "Science of Cal Orck'o",
+      photoCreditsTitle: 'Photo credits (Wikimedia Commons)',
       creditsTitle: 'Credits & technology',
       credits: {
         osmTitle: 'OpenStreetMap',
