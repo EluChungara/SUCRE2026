@@ -16,11 +16,14 @@ Miles de jóvenes sucrenses pasan todos los días frente a la Casa de la Liberta
 
 ## Funcionalidades Principales
 
-- **Mapa patrimonial interactivo (OpenStreetMap + Leaflet)** centrado en Plaza 25 de Mayo con filtros en píldoras (*Todos*, *Abierto ahora* en hora oficial de Bolivia `America/La_Paz`, *Gratis* y *Museos*) y contador flotante de próxima evolución.
+- **Mapa patrimonial interactivo (OpenStreetMap + Leaflet)** centrado en Plaza 25 de Mayo con filtros en píldoras (*Todos*, *Abierto ahora* en hora oficial de Bolivia `America/La_Paz`, *Gratis* y *Museos*), **leyenda del mapa** desplegable y contador flotante de próxima evolución.
 - **Fichas verificadas (`PlaceDetail`)** con carrusel fotográfico de Wikimedia Commons (licencias libres y dominio público), personajes y objetos explorables, dato curioso y narración de voz offline (`window.speechSynthesis`) en **ES | EN**.
 - **Captura híbrida con cámara** (cascada de modelo local Teachable Machine en TensorFlow.js -> Gemini Vision en Vercel -> respaldo presencial por GPS `< 60 m` sin IA).
+- **Quiz obligatorio de 3 preguntas para visitas simuladas**: las visitas reales (por proximidad GPS `< 60 m` o reconocimiento por cámara con IA) otorgan EXP de forma directa; en cambio, el botón *"Simular llegada"* exige aprobar al menos 2 de 3 preguntas generadas de forma determinista desde `places.ts`, diferenciando cada sello en el Pasaporte como *"Visita real"* o *"Aprendido con quiz"*.
 - **Guía conversacional Lazari (`/api/chat`)** con mini-RAG determinista sobre `places.ts` y `dinos.ts`, tarjetas interactivas de lugares citados y chips rápidos en `ES | EN`.
-- **Pasaporte, Evolución y Ciencia de Cal Orck'o**: EXP única por lugar, 3 etapas de **Lazari** (*Huevo de Lazari*, *Lazari cría*, *Lazari titán* inspiradas en *Calorckosauripus lazari*), 3 medallas que desbloquean los grupos de dinosaurios confirmados por sus huellas (**Ornitópodo**, **Anquilosaurio** y **Terópodo**), dato diario *"¿Sabías que…?"* y cupón demo desde Nivel 2.
+- **Pasaporte, dato histórico diario y evolución de Lazari con guías de Cal Orck'o desbloqueables**: EXP única por lugar, 3 etapas de **Lazari** (*Huevo de Lazari*, *Lazari cría*, *Lazari titán* inspiradas en *Calorckosauripus lazari*), 3 medallas con barras de progreso que desbloquean y revelan los grupos de dinosaurios confirmados por sus huellas (**Ornitópodo**, **Anquilosaurio** y **Terópodo**), **dato histórico diario** *"¿Sabías que…?"* determinista en hora de Bolivia y cupón demo desde Nivel 2.
+- **Código y QR de respaldo del progreso sin datos personales**: desde el menú lateral permite exportar el avance en un código corto compacto (`SQ1-...` en `base64url` con verificación de integridad) y su código QR estándar, así como restaurarlo pegando el código o escaneando el QR con la cámara, 100% local y sin servidores.
+- **Perfil de explorador local, menú lateral, diseño responsivo y glassmorphism**: personalización de apodo y color de Lazari guardada solo en `localStorage`, bienvenida interactiva (*"Ver bienvenida otra vez"*), menú lateral fijo en escritorio (`>= 768 px`, diseño en 3 columnas) y cajón deslizable en móvil, e interfaz con **glassmorphism** visible (`bg-white/55`, `backdrop-blur-xl`, borde `white/60` sobre degradado temático) manteniendo contraste WCAG AA.
 - **PWA instalable y modo sin conexión**: Service Worker con Workbox que precachea la app y el modelo local (`/model/**`), cachea tiles visitados de OpenStreetMap y fotos de Wikimedia Commons.
 
 ---
@@ -43,7 +46,7 @@ flowchart LR
     HealthAPI["GET /api/health\nDiagnóstico sin exponer llaves"]
   end
 
-  Gemini["Google Gemini API\n(GEMINI_MODEL, JSON estructurado)"]
+  Gemini["Google Gemini API\n(GEMINI_MODEL + respaldo Flash ante 503,\nJSON estructurado)"]
 
   LocalML -- "Si confianza < 80% y hay red" --> RecAPI
   UI -- "Preguntas al guía Lazari" --> ChatAPI
@@ -51,6 +54,9 @@ flowchart LR
   RecAPI --> Gemini
   HealthAPI --> Gemini
 ```
+
+- **Respaldo automático entre modelos Gemini Flash**: todas las funciones serverless (`/api/chat`, `/api/recognize` y `/api/health`) usan un selector configurable (`GEMINI_MODEL`, por defecto `gemini-flash-latest`) con respaldo automático encadenado (`gemini-flash-lite-latest` y `gemini-3.8-flash`) cuando ocurre un error `503` por alta demanda o indisponibilidad temporal.
+- **Diagnóstico en producción (`GET /api/health`)**: verifica la presencia de `GEMINI_API_KEY`, el modelo activo, la versión de Node.js y una llamada mínima real a Gemini sin exponer jamás la llave.
 
 ### ¿Qué módulos usan IA y cuáles no?
 
@@ -146,6 +152,16 @@ Tomando como referencia la tabla oficial de precios de Google Gemini API ([ai.go
    npm run lint
    npm run build
    ```
+
+---
+
+## Hoja de ruta (fase 2)
+
+- **Cuentas opcionales con correo o Google**: sincronización segura del Pasaporte y medallas entre múltiples dispositivos, manteniendo el modo anónimo local como alternativa.
+- **Canje real de cupones con Alcaldía y comercios**: integración con el Gobierno Autónomo Municipal de Sucre (GAMS), museos y cafés aliados para validar cupones QR de recompensa.
+- **Más lugares patrimoniales**: ampliación del mapa a más templos, casonas, museos universitarios y rutas históricas de Sucre y Chuquisaca.
+- **Idiomas francés y portugués**: ampliación del diccionario `i18n`, fichas curadas, narración TTS y guía Lazari para visitantes internacionales.
+- **Ranking por colegio**: desafíos educativos, misiones grupales y tablas de logros para unidades educativas y universidades locales.
 
 ---
 
