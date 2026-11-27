@@ -1,3 +1,5 @@
+import { GoogleGenAI } from '@google/genai'
+
 export type GeminiErrorCode =
   | 'MISSING_KEY'
   | 'MODEL_ERROR'
@@ -7,6 +9,10 @@ export type GeminiErrorCode =
 export function getGeminiModel(): string {
   const configured = process.env.GEMINI_MODEL?.trim()
   return configured && configured.length > 0 ? configured : 'gemini-flash-latest'
+}
+
+export function createGeminiClient(apiKey: string): GoogleGenAI {
+  return new GoogleGenAI({ apiKey, apiVersion: 'v1beta' })
 }
 
 export function classifyGeminiError(error: unknown): GeminiErrorCode {

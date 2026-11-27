@@ -1,5 +1,4 @@
-import { GoogleGenAI } from '@google/genai'
-import { getGeminiModel } from '../src/server/geminiConfig.js'
+import { createGeminiClient, getGeminiModel } from '../src/server/geminiConfig.js'
 
 export async function GET(): Promise<Response> {
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? ''
@@ -24,7 +23,7 @@ export async function GET(): Promise<Response> {
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey })
+    const ai = createGeminiClient(apiKey)
     const response = await ai.models.generateContent({
       model,
       contents: 'Responde solo OK',

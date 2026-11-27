@@ -1,6 +1,10 @@
-import { GoogleGenAI, Type } from '@google/genai'
+import { Type } from '@google/genai'
 import { places } from '../data/places.js'
-import { classifyGeminiError, getGeminiModel } from './geminiConfig.js'
+import {
+  classifyGeminiError,
+  createGeminiClient,
+  getGeminiModel,
+} from './geminiConfig.js'
 
 export interface RecognizeRequestBody {
   imageBase64: string
@@ -50,7 +54,7 @@ export async function recognizeImageWithGemini(
   }
 
   const cleanBase64 = input.imageBase64.replace(/^data:[^;]+;base64,/, '').trim()
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
   const model = getGeminiModel()
 
   const response = await ai.models.generateContent({

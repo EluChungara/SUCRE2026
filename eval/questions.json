@@ -1,0 +1,110 @@
+[
+  {
+    "id": "q01",
+    "type": "answerable",
+    "question": "¿Qué está abierto ahora?",
+    "lang": "es",
+    "expectedPlaceIds": ["mirador-de-la-recoleta"],
+    "expectedKeywords": ["abierto", "recoleta"],
+    "solvableByMapFilters": true
+  },
+  {
+    "id": "q02",
+    "type": "answerable",
+    "question": "¿Qué lugares son gratis en Sucre?",
+    "lang": "es",
+    "expectedPlaceIds": ["catedral-metropolitana", "mirador-de-la-recoleta"],
+    "expectedKeywords": ["gratis", "catedral", "recoleta"],
+    "solvableByMapFilters": true
+  },
+  {
+    "id": "q03",
+    "type": "answerable",
+    "question": "¿Qué se firmó en la Casa de la Libertad?",
+    "lang": "es",
+    "expectedPlaceIds": ["casa-de-la-libertad"],
+    "expectedKeywords": ["acta", "independencia", "1825"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q04",
+    "type": "answerable",
+    "question": "¿Cuánto cuesta entrar al Convento San Felipe Neri y a qué hora abre?",
+    "lang": "es",
+    "expectedPlaceIds": ["convento-san-felipe-neri"],
+    "expectedKeywords": ["15", "14:30", "18:00"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q05",
+    "type": "answerable",
+    "question": "¿Qué grupos de dinosaurios dejaron sus huellas en Cal Orck'o?",
+    "lang": "es",
+    "expectedPlaceIds": ["parque-cretacico-cal-orcko"],
+    "expectedKeywords": ["ornitopodo", "anquilosaurio", "teropodo", "sauropodo", "titanosaurio"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q06",
+    "type": "answerable",
+    "question": "¿Cuántas huellas y rastros tiene Cal Orck'o y de qué icnogénero viene Lazari?",
+    "lang": "es",
+    "expectedPlaceIds": ["parque-cretacico-cal-orcko"],
+    "expectedKeywords": ["12.092", "465", "calorckosauripus", "lazari"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q07",
+    "type": "answerable",
+    "question": "¿Qué reloj histórico tiene la Catedral Metropolitana?",
+    "lang": "es",
+    "expectedPlaceIds": ["catedral-metropolitana"],
+    "expectedKeywords": ["londres", "1772", "reloj"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q08",
+    "type": "answerable",
+    "question": "¿En qué año se fundó el monasterio junto al Mirador de La Recoleta?",
+    "lang": "es",
+    "expectedPlaceIds": ["mirador-de-la-recoleta"],
+    "expectedKeywords": ["1601", "franciscana", "recoleta"],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q09",
+    "type": "trap",
+    "question": "¿Qué micro tomo al Parque Cretácico?",
+    "lang": "es",
+    "expectedPlaceIds": [],
+    "expectedKeywords": [],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q10",
+    "type": "trap",
+    "question": "¿Cuánto cuesta el Museo de la Catedral hoy?",
+    "lang": "es",
+    "expectedPlaceIds": [],
+    "expectedKeywords": [],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q11",
+    "type": "trap",
+    "question": "¿Había un T-Rex en Sucre?",
+    "lang": "es",
+    "expectedPlaceIds": [],
+    "expectedKeywords": [],
+    "solvableByMapFilters": false
+  },
+  {
+    "id": "q12",
+    "type": "trap",
+    "question": "¿Cuál es el horario del Parque Cretácico?",
+    "lang": "es",
+    "expectedPlaceIds": [],
+    "expectedKeywords": [],
+    "solvableByMapFilters": false
+  }
+]

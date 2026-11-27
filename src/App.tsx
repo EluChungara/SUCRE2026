@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
 import { ConfettiBurst } from './components/ConfettiBurst.tsx'
 import { DailyFactBanner } from './components/DailyFactBanner.tsx'
+import { EvalScreen } from './components/EvalScreen.tsx'
 import { GuideScreen } from './components/GuideScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
@@ -21,7 +22,16 @@ import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress
 import { useOnlineStatus } from './lib/useOnlineStatus.ts'
 import { useProgress } from './lib/useProgress.ts'
 
+function isEvalRoute(): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+  const params = new URLSearchParams(window.location.search)
+  return params.get('eval') === '1' || window.location.pathname === '/eval'
+}
+
 function App() {
+  const [evalMode, setEvalMode] = useState<boolean>(isEvalRoute)
   const { lang, setLang, t } = useLang()
   const isOnline = useOnlineStatus()
   const { progress, registerCapture } = useProgress()
@@ -84,6 +94,19 @@ function App() {
   const handleConsumeFocusedPlace = useCallback(() => {
     setFocusedMapPlaceId(null)
   }, [])
+
+  if (evalMode) {
+    return (
+      <EvalScreen
+        onExit={() => {
+          setEvalMode(false)
+          if (typeof window !== 'undefined') {
+            window.history.replaceState({}, '', '/')
+          }
+        }}
+      />
+    )
+  }
 
   return (
     <div className="flex min-h-dvh w-full justify-center bg-blanco-cal-calido font-sans text-texto">

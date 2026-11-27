@@ -1,8 +1,12 @@
-import { GoogleGenAI, Type } from '@google/genai'
+import { Type } from '@google/genai'
 import { places, type Place } from '../data/places.js'
 import { buildDinosGuideContext } from '../lib/guideContext.js'
 import { getPlaceOpenStatus } from '../lib/schedule.js'
-import { classifyGeminiError, getGeminiModel } from './geminiConfig.js'
+import {
+  classifyGeminiError,
+  createGeminiClient,
+  getGeminiModel,
+} from './geminiConfig.js'
 
 export type ChatLang = 'es' | 'en'
 
@@ -358,7 +362,7 @@ export async function generateGuideAnswer({
   const bundle = retrieveContext(question, lang, placeId)
   const contextText = buildDeterministicContext(bundle, lang, now)
 
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
   const model = getGeminiModel()
 
   const response = await ai.models.generateContent({
