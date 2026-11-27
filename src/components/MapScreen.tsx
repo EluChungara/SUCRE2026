@@ -5,13 +5,21 @@ import { AnimatePresence } from 'motion/react'
 import { MapContainer, Marker, TileLayer, ZoomControl, useMapEvents } from 'react-leaflet'
 import { places, type Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
+import { useProximity, type ProximityMatch } from '../lib/geo.ts'
 import { filterPlaces, type PlaceFilter } from '../lib/placesFilter.ts'
+import {
+  isPlaceCaptured,
+  type CaptureResult,
+  type ProgressState,
+} from '../lib/progress.ts'
 import { getPlaceOpenStatus, type PlaceOpenStatus } from '../lib/schedule.ts'
 import { MapFilters } from './MapFilters.tsx'
 import { PlaceBottomCard } from './PlaceBottomCard.tsx'
+import { ProximityBanner } from './ProximityBanner.tsx'
 
 const PLAZA_25_DE_MAYO: [number, number] = [-19.0476, -65.2596]
 const INITIAL_ZOOM = 15
+const SIMULATED_ARRIVAL_METERS = 18
 
 type MarkerTone = PlaceOpenStatus | 'neutral'
 
@@ -37,19 +45,26 @@ const MARKER_STYLES: Readonly<
   },
 }
 
-function createPlaceMarkerIcon(status: PlaceOpenStatus | null, isSelected: boolean) {
+function createPlaceMarkerIcon(
+  status: PlaceOpenStatus | null,
+  isSelected: boolean,
+  isCaptured: boolean,
+) {
   const tone: MarkerTone = status ?? 'neutral'
   const style = MARKER_STYLES[tone]
+  const ringColor = isCaptured ? '#F2C94C' : style.ring
   const outerRing = isSelected
     ? 'box-shadow: 0 0 0 3px #1F3A5F, 0 6px 14px rgba(21, 41, 69, 0.38);'
-    : 'box-shadow: 0 4px 10px rgba(21, 41, 69, 0.3);'
+    : isCaptured
+      ? 'box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.55), 0 4px 10px rgba(21, 41, 69, 0.3);'
+      : 'box-shadow: 0 4px 10px rgba(21, 41, 69, 0.3);'
 
   return divIcon({
     className: 'sucre-marker-wrapper',
     iconSize: [44, 44],
     iconAnchor: [22, 22],
     html: `<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer;">
-      <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:${style.bg};border:3px solid ${style.ring};${outerRing}">
+      <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:${style.bg};border:3px solid ${ringColor};${outerRing}">
         <svg width="22" height="22" viewBox="0 0 23 23" aria-hidden="true">${style.symbolSvg}</svg>
       </span>
     </span>`,
@@ -72,13 +87,28 @@ function MapBackgroundClick({ onClearSelection }: MapBackgroundClickProps) {
 interface MapScreenProps {
   lang: Lang
   t: I18nDictionary
+  progress: ProgressState
+  onCapturePlace: (place: Place) => CaptureResult
   onOpenPlaceDetail: (place: Place) => void
+  onOpenPassport: () => void
 }
 
-export function MapScreen({ lang, t, onOpenPlaceDetail }: MapScreenProps) {
+export function MapScreen({
+  lang,
+  t,
+  progress,
+  onCapturePlace,
+  onOpenPlaceDetail,
+  onOpenPassport,
+}: MapScreenProps) {
   const [activeFilter, setActiveFilter] = useState<PlaceFilter>('all')
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
+  const [simulatedMatch, setSimulatedMatch] = useState<ProximityMatch | null>(null)
+  const [dismissedGpsPlaceId, setDismissedGpsPlaceId] = useState<string | null>(null)
+  const [captureResult, setCaptureResult] = useState<CaptureResult | null>(null)
   const [now, setNow] = useState<Date>(() => new Date())
+
+  const gpsMatch = useProximity(places)
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -97,6 +127,36 @@ export function MapScreen({ lang, t, onOpenPlaceDetail }: MapScreenProps) {
     () => filteredPlaces.find((place) => place.id === selectedPlaceId) ?? null,
     [filteredPlaces, selectedPlaceId],
   )
+
+  const activeProximityMatch: ProximityMatch | null =
+    simulatedMatch ??
+    (gpsMatch && gpsMatch.place.id !== dismissedGpsPlaceId ? gpsMatch : null)
+
+  const handleSimulateArrival = (place: Place) => {
+    setCaptureResult(null)
+    setSelectedPlaceId(null)
+    setSimulatedMatch({
+      place,
+      distanceMeters: SIMULATED_ARRIVAL_METERS,
+    })
+  }
+
+  const handleDismissProximity = () => {
+    if (simulatedMatch) {
+      setSimulatedMatch(null)
+    } else if (gpsMatch) {
+      setDismissedGpsPlaceId(gpsMatch.place.id)
+    }
+    setCaptureResult(null)
+  }
+
+  const handleCaptureActiveMatch = () => {
+    if (!activeProximityMatch) {
+      return
+    }
+    const result = onCapturePlace(activeProximityMatch.place)
+    setCaptureResult(result)
+  }
 
   return (
     <section
@@ -141,18 +201,23 @@ export function MapScreen({ lang, t, onOpenPlaceDetail }: MapScreenProps) {
           {filteredPlaces.map((place) => {
             const status = getPlaceOpenStatus(place, now)
             const isSelected = selectedPlace?.id === place.id
+            const isCaptured = isPlaceCaptured(progress, place.id)
             const placeName = place.content[lang].name
             const markerLabel = status ? `${placeName} — ${t.status[status]}` : placeName
 
             return (
               <Marker
-                key={`${place.id}-${status ?? 'none'}-${isSelected ? 'selected' : 'idle'}`}
+                key={`${place.id}-${status ?? 'none'}-${isSelected ? 'selected' : 'idle'}-${isCaptured ? 'cap' : 'new'}`}
                 position={[place.lat, place.lng]}
                 title={markerLabel}
                 alt={markerLabel}
-                icon={createPlaceMarkerIcon(status, isSelected)}
+                icon={createPlaceMarkerIcon(status, isSelected, isCaptured)}
                 eventHandlers={{
-                  click: () => setSelectedPlaceId(place.id),
+                  click: () => {
+                    setSimulatedMatch(null)
+                    setCaptureResult(null)
+                    setSelectedPlaceId(place.id)
+                  },
                 }}
               />
             )
@@ -162,15 +227,34 @@ export function MapScreen({ lang, t, onOpenPlaceDetail }: MapScreenProps) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30">
         <AnimatePresence mode="wait">
-          {selectedPlace && (
+          {activeProximityMatch && (
+            <ProximityBanner
+              key={`prox-${activeProximityMatch.place.id}`}
+              match={activeProximityMatch}
+              alreadyCaptured={isPlaceCaptured(
+                progress,
+                activeProximityMatch.place.id,
+              )}
+              captureResult={captureResult}
+              lang={lang}
+              t={t}
+              onCapture={handleCaptureActiveMatch}
+              onDismiss={handleDismissProximity}
+              onOpenPassport={onOpenPassport}
+            />
+          )}
+
+          {!activeProximityMatch && selectedPlace && (
             <PlaceBottomCard
               key={selectedPlace.id}
               place={selectedPlace}
               status={getPlaceOpenStatus(selectedPlace, now)}
+              captured={isPlaceCaptured(progress, selectedPlace.id)}
               lang={lang}
               t={t}
               onClose={() => setSelectedPlaceId(null)}
               onViewStory={onOpenPlaceDetail}
+              onSimulateArrival={handleSimulateArrival}
             />
           )}
         </AnimatePresence>

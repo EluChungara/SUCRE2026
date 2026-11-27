@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { BookOpen, Flag, Sparkles, Ticket, X } from 'lucide-react'
+import { BookOpen, CheckCircle2, Navigation, Sparkles, Ticket, X } from 'lucide-react'
 import type { Place } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import type { PlaceOpenStatus } from '../lib/schedule.ts'
@@ -9,21 +8,24 @@ import { SlideUpCard } from './motion/MotionPrimitives.tsx'
 interface PlaceBottomCardProps {
   place: Place
   status: PlaceOpenStatus | null
+  captured: boolean
   lang: Lang
   t: I18nDictionary
   onClose: () => void
   onViewStory: (place: Place) => void
+  onSimulateArrival: (place: Place) => void
 }
 
 export function PlaceBottomCard({
   place,
   status,
+  captured,
   lang,
   t,
   onClose,
   onViewStory,
+  onSimulateArrival,
 }: PlaceBottomCardProps) {
-  const [showCaptureNotice, setShowCaptureNotice] = useState(false)
   const localized = place.content[lang]
 
   const priceText = !place.paid
@@ -67,23 +69,20 @@ export function PlaceBottomCard({
           <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
           <span>{t.placeCard.expLabel(place.exp)}</span>
         </span>
-      </div>
 
-      {showCaptureNotice && (
-        <p
-          role="status"
-          aria-live="polite"
-          className="mt-3 rounded-xl border border-azul-colonial/25 bg-azul-colonial-suave px-3 py-2 text-xs font-medium text-azul-colonial"
-        >
-          {t.placeCard.captureComingSoon(localized.name)}
-        </p>
-      )}
+        {captured && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-exito/40 bg-exito-suave px-3 py-1 text-xs font-bold text-exito">
+            <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.3} aria-hidden="true" />
+            <span>{t.placeCard.capturedBadge}</span>
+          </span>
+        )}
+      </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => onViewStory(place)}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-azul-colonial bg-blanco-cal-puro px-3 text-sm font-semibold text-azul-colonial transition-colors duration-150 hover:bg-azul-colonial-suave"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-azul-colonial bg-blanco-cal-puro px-3 text-sm font-semibold text-azul-colonial transition-colors duration-150 hover:bg-azul-colonial-suave"
         >
           <BookOpen className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
           <span>{t.placeCard.viewStory}</span>
@@ -91,11 +90,11 @@ export function PlaceBottomCard({
 
         <button
           type="button"
-          onClick={() => setShowCaptureNotice(true)}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-terracota px-3 text-sm font-semibold text-blanco-cal-puro shadow-cta transition-[transform,background-color] duration-150 hover:bg-terracota-oscuro active:translate-y-0.5"
+          onClick={() => onSimulateArrival(place)}
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-terracota px-3 text-sm font-semibold text-blanco-cal-puro shadow-cta transition-[transform,background-color] duration-150 hover:bg-terracota-oscuro active:translate-y-0.5"
         >
-          <Flag className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-          <span>{t.placeCard.capture}</span>
+          <Navigation className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          <span>{t.placeCard.simulateArrival}</span>
         </button>
       </div>
     </SlideUpCard>

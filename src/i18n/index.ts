@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { PlaceCategory } from '../data/places.ts'
+import type { BadgeId, MascotStage } from '../lib/progress.ts'
 
 export type Lang = 'es' | 'en'
 
@@ -31,9 +32,39 @@ export interface I18nDictionary {
     freePrice: string
     priceBs: (amount: number) => string
     expLabel: (exp: number) => string
+    capturedBadge: string
     viewStory: string
-    capture: string
-    captureComingSoon: (name: string) => string
+    simulateArrival: string
+  }
+  proximity: {
+    bannerTitle: (distanceMeters: number, placeName: string) => string
+    captureButton: string
+    capturedDone: string
+    alreadyCaptured: string
+    levelUpTitle: (level: number) => string
+    viewPassport: string
+    dismiss: string
+  }
+  passport: {
+    title: string
+    levelLabel: (level: number) => string
+    expTotal: (exp: number) => string
+    expToNextLevel: (current: number, target: number) => string
+    maxLevelReached: string
+    mascotStages: Record<MascotStage, string>
+    mascotAlt: (stageName: string) => string
+    placesGridTitle: (capturedCount: number, totalCount: number) => string
+    capturedLabel: string
+    pendingLabel: string
+    badgesTitle: string
+    badges: Record<BadgeId, { title: string; requirement: string }>
+    badgeUnlocked: string
+    badgeLocked: string
+    couponTitle: string
+    couponCode: string
+    couponDemoText: string
+    couponQrLabel: string
+    couponLockedHint: string
   }
   placeDetail: {
     backLabel: string
@@ -108,9 +139,58 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       freePrice: 'Gratis',
       priceBs: (amount) => `Bs. ${amount}`,
       expLabel: (exp) => `+${exp} EXP`,
+      capturedBadge: 'Capturado',
       viewStory: 'Ver historia',
-      capture: 'Capturar',
-      captureComingSoon: (name) => `La captura por cercanía de ${name} estará disponible pronto.`,
+      simulateArrival: 'Simular llegada',
+    },
+    proximity: {
+      bannerTitle: (distanceMeters, placeName) =>
+        `Estás a ${distanceMeters} m de ${placeName}`,
+      captureButton: 'Capturar',
+      capturedDone: '¡Lugar capturado!',
+      alreadyCaptured: 'Ya tienes este sello en tu Pasaporte.',
+      levelUpTitle: (level) => `¡Subiste a nivel ${level}!`,
+      viewPassport: 'Ver Pasaporte',
+      dismiss: 'Cerrar aviso de cercanía',
+    },
+    passport: {
+      title: 'Pasaporte',
+      levelLabel: (level) => `Nivel ${level}`,
+      expTotal: (exp) => `${exp} EXP`,
+      expToNextLevel: (current, target) => `${current} / ${target} EXP`,
+      maxLevelReached: 'Nivel máximo alcanzado',
+      mascotStages: {
+        cria: 'Cóndor Cría',
+        explorador: 'Cóndor Explorador',
+        guardian: 'Cóndor Guardián',
+      },
+      mascotAlt: (stageName) => `Ilustración de tu mascota: ${stageName}`,
+      placesGridTitle: (capturedCount, totalCount) =>
+        `Lugares (${capturedCount}/${totalCount})`,
+      capturedLabel: 'Capturado',
+      pendingLabel: 'Pendiente',
+      badgesTitle: 'Medallas',
+      badges: {
+        'primer-hallazgo': {
+          title: 'Primer hallazgo',
+          requirement: 'Captura 1 lugar',
+        },
+        'guardian-de-museos': {
+          title: 'Guardián de museos',
+          requirement: 'Captura 2 lugares pagados',
+        },
+        'ruta-completa': {
+          title: 'Ruta completa',
+          requirement: 'Captura los 5 lugares',
+        },
+      },
+      badgeUnlocked: 'Desbloqueada',
+      badgeLocked: 'Bloqueada',
+      couponTitle: 'Cupón Explorador',
+      couponCode: 'SUCRE-NV2',
+      couponDemoText: 'Demo: canje en museo o café aliado (fase 2)',
+      couponQrLabel: 'Código QR de demostración para canje en fase 2',
+      couponLockedHint: 'Llega al Nivel 2 (200 EXP) para desbloquear tu cupón de demostración.',
     },
     placeDetail: {
       backLabel: 'Volver al mapa',
@@ -186,9 +266,58 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       freePrice: 'Free',
       priceBs: (amount) => `Bs. ${amount}`,
       expLabel: (exp) => `+${exp} EXP`,
+      capturedBadge: 'Captured',
       viewStory: 'View story',
-      capture: 'Capture',
-      captureComingSoon: (name) => `Proximity capture for ${name} will be available soon.`,
+      simulateArrival: 'Simulate arrival',
+    },
+    proximity: {
+      bannerTitle: (distanceMeters, placeName) =>
+        `You are ${distanceMeters} m from ${placeName}`,
+      captureButton: 'Capture',
+      capturedDone: 'Place captured!',
+      alreadyCaptured: 'You already have this stamp in your Passport.',
+      levelUpTitle: (level) => `You reached Level ${level}!`,
+      viewPassport: 'View Passport',
+      dismiss: 'Dismiss proximity notice',
+    },
+    passport: {
+      title: 'Passport',
+      levelLabel: (level) => `Level ${level}`,
+      expTotal: (exp) => `${exp} EXP`,
+      expToNextLevel: (current, target) => `${current} / ${target} EXP`,
+      maxLevelReached: 'Max level reached',
+      mascotStages: {
+        cria: 'Condor Chick',
+        explorador: 'Explorer Condor',
+        guardian: 'Guardian Condor',
+      },
+      mascotAlt: (stageName) => `Illustration of your mascot: ${stageName}`,
+      placesGridTitle: (capturedCount, totalCount) =>
+        `Places (${capturedCount}/${totalCount})`,
+      capturedLabel: 'Captured',
+      pendingLabel: 'Pending',
+      badgesTitle: 'Badges',
+      badges: {
+        'primer-hallazgo': {
+          title: 'First Discovery',
+          requirement: 'Capture 1 place',
+        },
+        'guardian-de-museos': {
+          title: 'Museum Guardian',
+          requirement: 'Capture 2 paid places',
+        },
+        'ruta-completa': {
+          title: 'Complete Route',
+          requirement: 'Capture all 5 places',
+        },
+      },
+      badgeUnlocked: 'Unlocked',
+      badgeLocked: 'Locked',
+      couponTitle: 'Explorer Coupon',
+      couponCode: 'SUCRE-LV2',
+      couponDemoText: 'Demo: redeem at partner museum or café (phase 2)',
+      couponQrLabel: 'Demo QR code for phase 2 redemption',
+      couponLockedHint: 'Reach Level 2 (200 EXP) to unlock your demo reward coupon.',
     },
     placeDetail: {
       backLabel: 'Back to map',

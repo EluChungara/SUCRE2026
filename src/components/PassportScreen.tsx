@@ -1,0 +1,313 @@
+import {
+  Award,
+  CheckCircle2,
+  Landmark,
+  Lock,
+  Sparkles,
+  Ticket,
+  Trophy,
+} from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { places, type Place } from '../data/places.ts'
+import type { I18nDictionary, Lang } from '../i18n/index.ts'
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_MOTION_TRANSITION,
+} from '../lib/motion.ts'
+import {
+  getLevelProgress,
+  type BadgeId,
+  type ProgressState,
+} from '../lib/progress.ts'
+import { CondorMascot } from './CondorMascot.tsx'
+import { DemoQrCode } from './DemoQrCode.tsx'
+import { ExpBadgeMotion } from './motion/MotionPrimitives.tsx'
+
+interface PassportScreenProps {
+  progress: ProgressState
+  lang: Lang
+  t: I18nDictionary
+  levelUpActive: boolean
+  onLevelUpAnimationDone: () => void
+  onSelectPlace: (place: Place) => void
+}
+
+const BADGE_ORDER: readonly BadgeId[] = [
+  'primer-hallazgo',
+  'guardian-de-museos',
+  'ruta-completa',
+]
+
+function getBadgeIcon(badgeId: BadgeId) {
+  if (badgeId === 'guardian-de-museos') {
+    return Landmark
+  }
+  if (badgeId === 'ruta-completa') {
+    return Trophy
+  }
+  return Award
+}
+
+function formatCapturedDate(isoDate: string, lang: Lang): string {
+  const date = new Date(isoDate)
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  }
+
+  return new Intl.DateTimeFormat(lang === 'es' ? 'es-BO' : 'en-US', {
+    day: '2-digit',
+    month: 'short',
+  }).format(date)
+}
+
+export function PassportScreen({
+  progress,
+  lang,
+  t,
+  levelUpActive,
+  onLevelUpAnimationDone,
+  onSelectPlace,
+}: PassportScreenProps) {
+  const prefersReducedMotion = useReducedMotion()
+  const levelInfo = getLevelProgress(progress.exp)
+  const stageName = t.passport.mascotStages[levelInfo.stage]
+  const capturedMap = new Map(progress.captured.map((entry) => [entry.id, entry]))
+  const unlockedBadges = new Set(progress.badges)
+
+  return (
+    <section
+      aria-labelledby="passport-title"
+      className="h-full w-full overflow-y-auto bg-blanco-cal px-4 pt-4 pb-6"
+    >
+      <h1
+        id="passport-title"
+        className="font-display text-[1.375rem] leading-7 font-bold text-azul-colonial"
+      >
+        {t.passport.title}
+      </h1>
+
+      <div className="mt-3 space-y-4">
+        {/* Tarjeta de Mascota y Barra de EXP */}
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <div className="flex items-center gap-4">
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-blanco-cal">
+              <CondorMascot
+                stage={levelInfo.stage}
+                label={t.passport.mascotAlt(stageName)}
+                levelUpActive={levelUpActive}
+                onLevelUpComplete={onLevelUpAnimationDone}
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center rounded-full bg-azul-colonial px-3 py-1 text-xs font-bold text-blanco-cal-puro">
+                {t.passport.levelLabel(levelInfo.level)}
+              </span>
+
+              <h2 className="mt-2 font-display text-lg leading-6 font-bold text-texto">
+                {stageName}
+              </h2>
+
+              <ExpBadgeMotion
+                triggerKey={progress.exp}
+                className="mt-2 inline-flex"
+              >
+                <span className="inline-flex items-center gap-1 rounded-full border border-dorado/70 bg-dorado-suave px-3 py-1 text-xs font-bold tabular-nums text-dorado-texto">
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2.3} aria-hidden="true" />
+                  <span>{t.passport.expTotal(progress.exp)}</span>
+                </span>
+              </ExpBadgeMotion>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-texto-secundario">
+              <span>{t.passport.levelLabel(levelInfo.level)}</span>
+              <span className="tabular-nums">
+                {levelInfo.nextLevelExp !== null
+                  ? t.passport.expToNextLevel(levelInfo.currentExp, levelInfo.nextLevelExp)
+                  : t.passport.maxLevelReached}
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-valuenow={levelInfo.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t.passport.expTotal(progress.exp)}
+              className="mt-1.5 h-3.5 w-full overflow-hidden rounded-full border border-borde-cal bg-blanco-cal-calido"
+            >
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-terracota to-dorado"
+                initial={false}
+                animate={{ width: `${levelInfo.percent}%` }}
+                transition={
+                  prefersReducedMotion
+                    ? REDUCED_MOTION_TRANSITION
+                    : {
+                        duration: MOTION_DURATION.expBounce,
+                        ease: MOTION_EASE.enter,
+                      }
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Grilla de los 5 lugares */}
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <h2 className="font-display text-lg font-bold text-texto">
+            {t.passport.placesGridTitle(progress.captured.length, places.length)}
+          </h2>
+
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            {places.map((place) => {
+              const entry = capturedMap.get(place.id)
+              const isCaptured = entry !== undefined
+
+              return (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => onSelectPlace(place)}
+                  className={`flex min-h-28 flex-col justify-between rounded-2xl border-2 p-3 text-left transition-colors duration-150 ${
+                    isCaptured
+                      ? 'border-dorado bg-dorado-suave/45 text-texto hover:bg-dorado-suave/70'
+                      : 'border-borde-cal bg-blanco-cal-calido text-texto-secundario hover:border-borde-interactivo'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        isCaptured
+                          ? 'bg-exito text-blanco-cal-puro'
+                          : 'bg-borde-cal text-texto-secundario'
+                      }`}
+                    >
+                      {isCaptured ? (
+                        <CheckCircle2 className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                      ) : (
+                        <Lock className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                      )}
+                    </span>
+
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                        isCaptured
+                          ? 'bg-dorado-suave text-dorado-texto'
+                          : 'bg-blanco-cal-puro/80 text-texto-secundario'
+                      }`}
+                    >
+                      +{place.exp}
+                    </span>
+                  </div>
+
+                  <div className="mt-2">
+                    <p className="font-display text-sm leading-tight font-bold">
+                      {place.content[lang].name}
+                    </p>
+                    <p className="mt-1 text-[11px] font-semibold">
+                      {isCaptured
+                        ? `${t.passport.capturedLabel} · ${formatCapturedDate(entry.capturedAt, lang)}`
+                        : t.passport.pendingLabel}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Medallas */}
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <h2 className="font-display text-lg font-bold text-texto">
+            {t.passport.badgesTitle}
+          </h2>
+
+          <ul className="mt-3 space-y-2.5">
+            {BADGE_ORDER.map((badgeId) => {
+              const isUnlocked = unlockedBadges.has(badgeId)
+              const meta = t.passport.badges[badgeId]
+              const Icon = getBadgeIcon(badgeId)
+
+              return (
+                <li
+                  key={badgeId}
+                  className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
+                    isUnlocked
+                      ? 'border-dorado/80 bg-dorado-suave text-texto'
+                      : 'border-borde-cal bg-blanco-cal-calido text-texto-secundario'
+                  }`}
+                >
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                      isUnlocked
+                        ? 'bg-azul-colonial text-dorado-brillo'
+                        : 'bg-borde-cal/70 text-texto-secundario'
+                    }`}
+                  >
+                    {isUnlocked ? (
+                      <Icon className="h-5 w-5" strokeWidth={2.3} aria-hidden="true" />
+                    ) : (
+                      <Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                    )}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-sm font-bold">{meta.title}</p>
+                    <p className="text-xs font-medium">{meta.requirement}</p>
+                  </div>
+
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      isUnlocked
+                        ? 'bg-exito-suave text-exito'
+                        : 'bg-blanco-cal-puro text-texto-secundario'
+                    }`}
+                  >
+                    {isUnlocked ? t.passport.badgeUnlocked : t.passport.badgeLocked}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        {/* Cupón de ejemplo desde nivel 2 */}
+        {progress.level >= 2 ? (
+          <div className="rounded-[20px] border-2 border-dashed border-dorado bg-blanco-cal-puro p-4 shadow-card">
+            <div className="flex items-center gap-2">
+              <Ticket
+                className="h-5 w-5 shrink-0 text-terracota"
+                strokeWidth={2.3}
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-lg font-bold text-azul-colonial">
+                {t.passport.couponTitle}
+              </h2>
+            </div>
+
+            <div className="mt-3 flex items-center gap-3.5">
+              <DemoQrCode label={t.passport.couponQrLabel} />
+
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <span className="inline-block rounded-lg bg-azul-colonial-suave px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-azul-colonial">
+                  {t.passport.couponCode}
+                </span>
+                <p className="text-sm leading-snug font-semibold text-texto">
+                  {t.passport.couponDemoText}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-borde-cal bg-blanco-cal-calido px-4 py-3 text-xs leading-relaxed font-medium text-texto-secundario">
+            {t.passport.couponLockedHint}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}

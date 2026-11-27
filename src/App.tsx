@@ -3,18 +3,23 @@ import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
 import { EmptyTabScreen } from './components/EmptyTabScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
+import { PassportScreen } from './components/PassportScreen.tsx'
 import { PlaceDetail } from './components/PlaceDetail.tsx'
 import { SourcesScreen } from './components/SourcesScreen.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
 import { places, type Place } from './data/places.ts'
 import { useLang } from './i18n/index.ts'
+import type { CaptureResult } from './lib/progress.ts'
+import { useProgress } from './lib/useProgress.ts'
 
 function App() {
   const { lang, setLang, t } = useLang()
+  const { progress, registerCapture } = useProgress()
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
   const [showSources, setShowSources] = useState(false)
+  const [pendingLevelUpAnim, setPendingLevelUpAnim] = useState(false)
 
   const detailPlace: Place | null =
     places.find((place) => place.id === detailPlaceId) ?? null
@@ -28,6 +33,14 @@ function App() {
   const handleOpenPlaceDetail = (place: Place) => {
     setShowSources(false)
     setDetailPlaceId(place.id)
+  }
+
+  const handleCapturePlace = (place: Place): CaptureResult => {
+    const result = registerCapture(place)
+    if (result.leveledUp) {
+      setPendingLevelUpAnim(true)
+    }
+    return result
   }
 
   return (
@@ -70,7 +83,10 @@ function App() {
                 <MapScreen
                   lang={lang}
                   t={t}
+                  progress={progress}
+                  onCapturePlace={handleCapturePlace}
                   onOpenPlaceDetail={handleOpenPlaceDetail}
+                  onOpenPassport={() => handleSelectTab('passport')}
                 />
               </ScreenTransition>
             ) : activeTab === 'guide' ? (
@@ -79,7 +95,14 @@ function App() {
               </ScreenTransition>
             ) : (
               <ScreenTransition key="passport" className="h-full w-full">
-                <EmptyTabScreen title={t.tabs.passport} />
+                <PassportScreen
+                  progress={progress}
+                  lang={lang}
+                  t={t}
+                  levelUpActive={pendingLevelUpAnim}
+                  onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
+                  onSelectPlace={handleOpenPlaceDetail}
+                />
               </ScreenTransition>
             )}
           </AnimatePresence>
