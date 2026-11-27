@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { places, type Place } from '../data/places.ts'
-import { isOpenNow } from './schedule.ts'
+import { getPlaceOpenStatus, isOpenNow } from './schedule.ts'
 
 function createTestPlace(hours: Place['hours']): Place {
   return {
@@ -93,5 +93,17 @@ describe('isOpenNow (America/La_Paz)', () => {
       { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '24:00' },
     ])
     assert.equal(isOpenNow(alwaysOpen, new Date('invalid-date')), false)
+  })
+
+  it('distingue correctamente los 3 estados: open, closed y unverified', () => {
+    const timedPlace = createTestPlace([
+      { days: [4], open: '09:00', close: '17:00' },
+    ])
+    assert.equal(getPlaceOpenStatus(timedPlace, new Date('2026-08-06T14:00:00Z')), 'open')
+    assert.equal(getPlaceOpenStatus(timedPlace, new Date('2026-08-06T22:00:00Z')), 'closed')
+
+    const casaLibertad = places.find((place) => place.id === 'casa-de-la-libertad')
+    assert.ok(casaLibertad)
+    assert.equal(getPlaceOpenStatus(casaLibertad, new Date('2026-08-06T14:00:00Z')), 'unverified')
   })
 })

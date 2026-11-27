@@ -1,16 +1,46 @@
+import { useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { BottomNav, type AppTab } from './components/BottomNav.tsx'
+import { EmptyTabScreen } from './components/EmptyTabScreen.tsx'
+import { MapScreen } from './components/MapScreen.tsx'
+import { TopBar } from './components/TopBar.tsx'
+import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
+import { useLang } from './i18n/index.ts'
+
 function App() {
+  const { lang, setLang, t } = useLang()
+  const [activeTab, setActiveTab] = useState<AppTab>('map')
+
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-blanco-cal font-sans text-texto">
-      <section className="flex w-full max-w-[390px] flex-col items-center px-6 py-12 text-center">
-        <div className="w-full rounded-2xl border-2 border-dorado bg-azul-colonial px-8 py-12 shadow-sm">
-          <div className="mx-auto mb-5 h-1.5 w-16 rounded-full bg-terracota" />
-          <h1 className="text-4xl font-bold tracking-tight text-blanco-cal">
-            SucreQuest
-          </h1>
-          <div className="mx-auto mt-5 h-0.5 w-12 rounded-full bg-dorado" />
-        </div>
-      </section>
-    </main>
+    <div className="flex min-h-dvh w-full justify-center bg-blanco-cal-calido font-sans text-texto">
+      <div className="flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-blanco-cal shadow-card">
+        <TopBar lang={lang} onChangeLang={setLang} t={t} />
+
+        <main className="relative min-h-0 flex-1 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeTab === 'map' && (
+              <ScreenTransition key="map" className="h-full w-full">
+                <MapScreen lang={lang} t={t} />
+              </ScreenTransition>
+            )}
+
+            {activeTab === 'guide' && (
+              <ScreenTransition key="guide" className="h-full w-full">
+                <EmptyTabScreen title={t.tabs.guide} />
+              </ScreenTransition>
+            )}
+
+            {activeTab === 'passport' && (
+              <ScreenTransition key="passport" className="h-full w-full">
+                <EmptyTabScreen title={t.tabs.passport} />
+              </ScreenTransition>
+            )}
+          </AnimatePresence>
+        </main>
+
+        <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} t={t} />
+      </div>
+    </div>
   )
 }
 

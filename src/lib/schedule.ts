@@ -1,6 +1,8 @@
-import type { Place } from '../data/places.ts'
+import type { Place, PlaceHours } from '../data/places.ts'
 
 export const BOLIVIA_TIME_ZONE = 'America/La_Paz'
+
+export type PlaceOpenStatus = 'open' | 'closed' | 'unverified'
 
 const WEEKDAY_MAP: Readonly<Record<string, number>> = {
   Sun: 0,
@@ -42,6 +44,17 @@ function parseTimeToMinutes(value: string): number | null {
   return hours * 60 + minutes
 }
 
+function isValidScheduleSlot(slot: PlaceHours): boolean {
+  if (slot.days.length === 0) {
+    return false
+  }
+
+  const openMinutes = parseTimeToMinutes(slot.open)
+  const closeMinutes = parseTimeToMinutes(slot.close)
+
+  return openMinutes !== null && closeMinutes !== null && openMinutes < closeMinutes
+}
+
 function getBoliviaDayAndMinutes(date: Date): { day: number; minutes: number } | null {
   if (Number.isNaN(date.getTime())) {
     return null
@@ -68,6 +81,13 @@ function getBoliviaDayAndMinutes(date: Date): { day: number; minutes: number } |
     day,
     minutes: hours * 60 + minutes,
   }
+}
+
+/**
+ * Indica si un lugar tiene al menos un bloque horario verificado (días y HH:MM válidos).
+ */
+export function hasVerifiedHours(place: Place): boolean {
+  return place.hours.some(isValidScheduleSlot)
 }
 
 /**
@@ -98,4 +118,18 @@ export function isOpenNow(place: Place, date: Date = new Date()): boolean {
 
     return current.minutes >= openMinutes && current.minutes < closeMinutes
   })
+}
+
+/**
+ * Clasifica el estado de apertura en 3 tipos:
+ * - `"open"`: abierto ahora según la hora de Bolivia.
+ * - `"closed"`: tiene horario verificado y está cerrado en este momento.
+ * - `"unverified"`: horario marcado como `"POR VERIFICAR"` o sin bloques válidos.
+ */
+export function getPlaceOpenStatus(place: Place, date: Date = new Date()): PlaceOpenStatus {
+  if (!hasVerifiedHours(place)) {
+    return 'unverified'
+  }
+
+  return isOpenNow(place, date) ? 'open' : 'closed'
 }
