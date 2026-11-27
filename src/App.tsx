@@ -17,10 +17,12 @@ import {
   markDailyFactSeenToday,
 } from './lib/dailyFact.ts'
 import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.ts'
+import { useOnlineStatus } from './lib/useOnlineStatus.ts'
 import { useProgress } from './lib/useProgress.ts'
 
 function App() {
   const { lang, setLang, t } = useLang()
+  const isOnline = useOnlineStatus()
   const { progress, registerCapture } = useProgress()
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
@@ -85,6 +87,7 @@ function App() {
           lang={lang}
           onChangeLang={setLang}
           isSourcesOpen={showSources}
+          isOnline={isOnline}
           onToggleSources={() => setShowSources((prev) => !prev)}
           onOpenDailyFact={() => setShowDailyFact(true)}
           t={t}

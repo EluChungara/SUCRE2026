@@ -10,6 +10,7 @@ import {
 } from '../lib/motion.ts'
 import type { MascotStage } from '../lib/progress.ts'
 import { getPlaceOpenStatus } from '../lib/schedule.ts'
+import { useOnlineStatus } from '../lib/useOnlineStatus.ts'
 import { CaptureCamera } from './CaptureCamera.tsx'
 import { DinoMascot } from './DinoMascot.tsx'
 import { PlaceStatusBadge } from './PlaceStatusBadge.tsx'
@@ -27,27 +28,6 @@ interface GuideScreenProps {
   mascotStage: MascotStage
   onOpenPlaceDetail: (place: Place) => void
   onGoToMap: () => void
-}
-
-function useOnlineStatus(): boolean {
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  )
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true)
-    const handleOffline = () => setIsOnline(false)
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
-
-  return isOnline
 }
 
 export function GuideScreen({

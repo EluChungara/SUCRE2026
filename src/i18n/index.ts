@@ -8,6 +8,7 @@ export interface I18nDictionary {
   appName: string
   languageSwitcherLabel: string
   infoButtonLabel: string
+  offlineBadge: string
   dailyFactButtonLabel: string
   dailyFact: {
     title: string
@@ -170,6 +171,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Seleccionar idioma',
     infoButtonLabel: 'Fuentes y agradecimientos',
+    offlineBadge: 'Sin conexión',
     dailyFactButtonLabel: 'Dato histórico del día',
     dailyFact: {
       title: '¿Sabías que…?',
@@ -371,6 +373,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Select language',
     infoButtonLabel: 'Sources and credits',
+    offlineBadge: 'Offline',
     dailyFactButtonLabel: 'Daily history fact',
     dailyFact: {
       title: 'Did you know…?',
