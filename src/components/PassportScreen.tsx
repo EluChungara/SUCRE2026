@@ -16,13 +16,14 @@ import {
   MOTION_EASE,
   REDUCED_MOTION_TRANSITION,
 } from '../lib/motion.ts'
+import type { LazariColorId } from '../lib/profile.js'
 import {
   getBadgeProgress,
   getLevelProgress,
   type BadgeId,
   type MascotStage,
   type ProgressState,
-} from '../lib/progress.ts'
+} from '../lib/progress.js'
 import { DemoQrCode } from './DemoQrCode.tsx'
 import { DinoFootprint } from './DinoFootprint.tsx'
 import { DinoGuideIllustration } from './DinoGuideIllustration.tsx'
@@ -38,6 +39,8 @@ interface PassportScreenProps {
   progress: ProgressState
   lang: Lang
   t: I18nDictionary
+  lazariColor?: LazariColorId
+  explorerNickname?: string
   levelUpActive: boolean
   recentlyUnlockedBadges?: readonly BadgeId[]
   onLevelUpAnimationDone: () => void
@@ -86,6 +89,8 @@ export function PassportScreen({
   progress,
   lang,
   t,
+  lazariColor = 'azul',
+  explorerNickname,
   levelUpActive,
   recentlyUnlockedBadges = [],
   onLevelUpAnimationDone,
@@ -105,12 +110,19 @@ export function PassportScreen({
       aria-labelledby="passport-title"
       className="h-full w-full overflow-y-auto bg-blanco-cal px-4 pt-4 pb-6"
     >
-      <h1
-        id="passport-title"
-        className="font-display text-[1.375rem] leading-7 font-bold text-azul-colonial"
-      >
-        {t.passport.title}
-      </h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1
+          id="passport-title"
+          className="font-display text-[1.375rem] leading-7 font-bold text-azul-colonial"
+        >
+          {t.passport.title}
+        </h1>
+        {explorerNickname && (
+          <span className="rounded-full bg-azul-colonial-suave px-3 py-1 text-xs font-bold text-azul-colonial">
+            {explorerNickname}
+          </span>
+        )}
+      </div>
 
       <div className="mt-3 space-y-4">
         {/* Tarjeta de Mascota Lazari y Barra de EXP */}
@@ -119,6 +131,7 @@ export function PassportScreen({
             <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-blanco-cal">
               <DinoMascot
                 stage={levelInfo.stage}
+                colorTheme={lazariColor}
                 label={t.passport.mascotAlt(stageName)}
                 levelUpActive={levelUpActive}
                 onLevelUpComplete={onLevelUpAnimationDone}
@@ -234,7 +247,12 @@ export function PassportScreen({
                         isLocked ? 'opacity-50 grayscale contrast-50 brightness-75' : ''
                       }
                     >
-                      <DinoMascot stage={stage} label={label} size="md" />
+                      <DinoMascot
+                        stage={stage}
+                        colorTheme={lazariColor}
+                        label={label}
+                        size="md"
+                      />
                     </div>
                     {isLocked && (
                       <span className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-blanco-cal-puro bg-azul-colonial text-blanco-cal-puro">

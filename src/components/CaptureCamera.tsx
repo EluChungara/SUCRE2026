@@ -19,11 +19,8 @@ import {
   type RecognitionSource,
 } from '../lib/recognize.ts'
 import { AnimatedDinoFootprint } from './DinoFootprint.tsx'
-import {
-  CaptureGlow,
-  ExpBadgeMotion,
-  SlideUpCard,
-} from './motion/MotionPrimitives.tsx'
+import { GlassModal } from './GlassModal.tsx'
+import { CaptureGlow, ExpBadgeMotion } from './motion/MotionPrimitives.tsx'
 
 interface CaptureCameraProps {
   mode: 'capture' | 'identify'
@@ -181,17 +178,15 @@ export function CaptureCamera({
     mode === 'capture' && matchedPlace !== null && captureResult !== null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="capture-camera-title"
-      className="absolute inset-0 z-40 flex items-end justify-center bg-azul-colonial-oscuro/65 p-3"
+    <GlassModal
+      ariaLabelledBy="capture-camera-title"
+      align="bottom"
+      onClose={onClose}
     >
-      <SlideUpCard variant="sheet" className="w-full max-w-[366px]">
-        <CaptureGlow
-          captured={isSuccessCapture && !captureResult.alreadyCaptured}
-          className="rounded-3xl border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-sheet"
-        >
+      <CaptureGlow
+        captured={isSuccessCapture && !captureResult.alreadyCaptured}
+        className="rounded-2xl"
+      >
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2
@@ -396,8 +391,7 @@ export function CaptureCamera({
               </button>
             )}
           </div>
-        </CaptureGlow>
-      </SlideUpCard>
-    </div>
+      </CaptureGlow>
+    </GlassModal>
   )
 }

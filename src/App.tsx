@@ -3,24 +3,31 @@ import { AnimatePresence } from 'motion/react'
 import { BottomNav, type AppTab } from './components/BottomNav.tsx'
 import { ConfettiBurst } from './components/ConfettiBurst.tsx'
 import { DailyFactBanner } from './components/DailyFactBanner.tsx'
+import { DinoRevealModal } from './components/DinoRevealModal.tsx'
 import { EvalScreen } from './components/EvalScreen.tsx'
 import { GuideScreen } from './components/GuideScreen.tsx'
 import { MapScreen } from './components/MapScreen.tsx'
+import { OnboardingModal } from './components/OnboardingModal.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
 import { PlaceDetail } from './components/PlaceDetail.tsx'
 import { SourcesScreen } from './components/SourcesScreen.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
-import { places, type Place } from './data/places.ts'
-import { useLang } from './i18n/index.ts'
+import { places, type Place } from './data/places.js'
+import { useLang } from './i18n/index.js'
 import {
   getDailyFact,
   hasSeenDailyFactToday,
   markDailyFactSeenToday,
-} from './lib/dailyFact.ts'
-import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.ts'
-import { useOnlineStatus } from './lib/useOnlineStatus.ts'
-import { useProgress } from './lib/useProgress.ts'
+} from './lib/dailyFact.js'
+import {
+  loadExplorerProfile,
+  saveExplorerProfile,
+  type ExplorerProfile,
+} from './lib/profile.js'
+import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.js'
+import { useOnlineStatus } from './lib/useOnlineStatus.js'
+import { useProgress } from './lib/useProgress.js'
 
 function isEvalRoute(): boolean {
   if (typeof window === 'undefined') {
@@ -35,15 +42,22 @@ function App() {
   const { lang, setLang, t } = useLang()
   const isOnline = useOnlineStatus()
   const { progress, registerCapture } = useProgress()
+  const [profile, setProfile] = useState<ExplorerProfile>(() =>
+    loadExplorerProfile(),
+  )
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(
+    () => !loadExplorerProfile().onboardingDone,
+  )
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
   const [focusedMapPlaceId, setFocusedMapPlaceId] = useState<string | null>(null)
   const [showSources, setShowSources] = useState(false)
   const [pendingLevelUpAnim, setPendingLevelUpAnim] = useState(false)
   const [recentUnlockedBadges, setRecentUnlockedBadges] = useState<BadgeId[]>([])
+  const [revealedBadge, setRevealedBadge] = useState<BadgeId | null>(null)
   const [confettiKey, setConfettiKey] = useState(0)
   const [showDailyFact, setShowDailyFact] = useState<boolean>(
-    () => !hasSeenDailyFactToday(),
+    () => loadExplorerProfile().onboardingDone && !hasSeenDailyFactToday(),
   )
 
   const dailyFact = useMemo(() => getDailyFact(), [])
@@ -70,11 +84,21 @@ function App() {
     }
     if (result.newBadges.length > 0) {
       setRecentUnlockedBadges(result.newBadges)
+      setRevealedBadge(result.newBadges[0])
     }
     if (result.leveledUp || result.newBadges.length > 0) {
       setConfettiKey((prev) => prev + 1)
     }
     return result
+  }
+
+  const handleSaveProfile = (nextProfile: ExplorerProfile) => {
+    setProfile(nextProfile)
+    saveExplorerProfile(nextProfile)
+    setShowOnboarding(false)
+    if (!hasSeenDailyFactToday()) {
+      setShowDailyFact(true)
+    }
   }
 
   const handleDismissDailyFact = () => {
@@ -164,6 +188,7 @@ function App() {
                   lang={lang}
                   t={t}
                   mascotStage={mascotStage}
+                  lazariColor={profile.lazariColor}
                   onOpenPlaceDetail={handleOpenPlaceDetail}
                   onGoToMap={() => handleSelectTab('map')}
                 />
@@ -174,6 +199,8 @@ function App() {
                   progress={progress}
                   lang={lang}
                   t={t}
+                  lazariColor={profile.lazariColor}
+                  explorerNickname={profile.nickname}
                   levelUpActive={pendingLevelUpAnim}
                   recentlyUnlockedBadges={recentUnlockedBadges}
                   onLevelUpAnimationDone={() => setPendingLevelUpAnim(false)}
@@ -186,14 +213,42 @@ function App() {
           <ConfettiBurst triggerKey={confettiKey} />
 
           <AnimatePresence>
-            {showDailyFact && (
+            {showOnboarding && (
+              <OnboardingModal
+                initialProfile={profile}
+                t={t}
+                onComplete={handleSaveProfile}
+                onClose={
+                  profile.onboardingDone
+                    ? () => setShowOnboarding(false)
+                    : undefined
+                }
+              />
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {!showOnboarding && showDailyFact && (
               <DailyFactBanner
                 fact={dailyFact}
                 lang={lang}
                 t={t}
                 mascotStage={mascotStage}
+                lazariColor={profile.lazariColor}
                 onVisitPlace={handleVisitDailyFactPlace}
                 onDismiss={handleDismissDailyFact}
+              />
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {revealedBadge && (
+              <DinoRevealModal
+                badgeId={revealedBadge}
+                lang={lang}
+                t={t}
+                onClose={() => setRevealedBadge(null)}
+                onOpenPassport={() => handleSelectTab('passport')}
               />
             )}
           </AnimatePresence>

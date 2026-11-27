@@ -8,7 +8,8 @@ import {
   MOTION_EASE,
   REDUCED_MOTION_TRANSITION,
 } from '../lib/motion.ts'
-import type { MascotStage } from '../lib/progress.ts'
+import type { LazariColorId } from '../lib/profile.js'
+import type { MascotStage } from '../lib/progress.js'
 import { getPlaceOpenStatus } from '../lib/schedule.ts'
 import { useOnlineStatus } from '../lib/useOnlineStatus.ts'
 import { CaptureCamera } from './CaptureCamera.tsx'
@@ -26,6 +27,7 @@ interface GuideScreenProps {
   lang: Lang
   t: I18nDictionary
   mascotStage: MascotStage
+  lazariColor?: LazariColorId
   onOpenPlaceDetail: (place: Place) => void
   onGoToMap: () => void
 }
@@ -34,6 +36,7 @@ export function GuideScreen({
   lang,
   t,
   mascotStage,
+  lazariColor = 'azul',
   onOpenPlaceDetail,
   onGoToMap,
 }: GuideScreenProps) {
@@ -145,6 +148,7 @@ export function GuideScreen({
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-dorado/70 bg-blanco-cal">
           <DinoMascot
             stage={mascotStage}
+            colorTheme={lazariColor}
             label={t.passport.mascotAlt(stageName)}
             size="sm"
           />
@@ -205,7 +209,12 @@ export function GuideScreen({
           className="flex items-start gap-2"
         >
           <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal-puro">
-            <DinoMascot stage={mascotStage} label="Lazari" size="xs" />
+            <DinoMascot
+              stage={mascotStage}
+              colorTheme={lazariColor}
+              label="Lazari"
+              size="xs"
+            />
           </div>
           <div className="max-w-[82%] rounded-2xl rounded-tl-sm border-2 border-borde-cal bg-blanco-cal-puro px-3.5 py-2.5 text-sm leading-relaxed text-texto shadow-card">
             {t.guide.welcomeMessage}
@@ -251,7 +260,12 @@ export function GuideScreen({
             >
               <div className="flex items-start gap-2">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal-puro">
-                  <DinoMascot stage={mascotStage} label="Lazari" size="xs" />
+                  <DinoMascot
+              stage={mascotStage}
+              colorTheme={lazariColor}
+              label="Lazari"
+              size="xs"
+            />
                 </div>
                 <div className="max-w-[82%] rounded-2xl rounded-tl-sm border-2 border-borde-cal bg-blanco-cal-puro px-3.5 py-2.5 text-sm leading-relaxed text-texto shadow-card">
                   {message.text}
@@ -337,7 +351,12 @@ export function GuideScreen({
           >
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borde-cal bg-blanco-cal-puro">
-                <DinoMascot stage={mascotStage} label="Lazari" size="xs" />
+                <DinoMascot
+              stage={mascotStage}
+              colorTheme={lazariColor}
+              label="Lazari"
+              size="xs"
+            />
               </div>
               <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border-2 border-borde-cal bg-blanco-cal-puro px-3.5 py-2.5 text-xs font-semibold text-texto-secundario shadow-card">
                 <span>{t.guide.typingIndicator}</span>

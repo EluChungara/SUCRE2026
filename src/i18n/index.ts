@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { PlaceCategory } from '../data/places.js'
+import type { LazariColorId } from '../lib/profile.js'
 import type { BadgeId, MascotStage } from '../lib/progress.js'
 
 export type Lang = 'es' | 'en'
@@ -15,6 +16,30 @@ export interface I18nDictionary {
     subtitle: string
     visitPlace: string
     notNow: string
+  }
+  onboarding: {
+    stepCounter: (current: number, total: number) => string
+    step1Title: string
+    step1Body: string
+    step2Title: string
+    step2Body: string
+    step3Title: string
+    step3Body: string
+    profileTitle: string
+    profilePrivacy: string
+    nicknameLabel: string
+    nicknamePlaceholder: string
+    defaultNickname: string
+    colorLabel: string
+    colors: Record<LazariColorId, string>
+    continueGoogle: string
+    continueFacebook: string
+    comingSoon: string
+    back: string
+    next: string
+    skip: string
+    startExploring: string
+    dinoRevealedBadge: string
   }
   categories: Record<PlaceCategory, string>
   tabs: {
@@ -180,6 +205,38 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       subtitle: 'Dato del día con Lazari',
       visitPlace: 'Ir a visitarlo',
       notNow: 'Ahora no',
+    },
+    onboarding: {
+      stepCounter: (current, total) => `Paso ${current} de ${total}`,
+      step1Title: 'Explora el mapa de Sucre',
+      step1Body:
+        'Descubre monumentos coloniales y Cal Orck’o con horarios en hora de Bolivia, filtros rápidos y fichas con audio offline.',
+      step2Title: 'Captura con tu cámara',
+      step2Body:
+        'Apunta a la fachada para reconocer el lugar con IA local o Gemini, o usa la captura por cercanía sin internet.',
+      step3Title: 'Gana EXP y desbloquea dinosaurios',
+      step3Body:
+        'Evoluciona a Lazari de huevo a titán y colecciona los 3 grupos de dinosaurios que dejaron sus huellas en Cal Orck’o.',
+      profileTitle: 'Crea tu perfil de explorador',
+      profilePrivacy: 'Guardado solo en tu celular · Sin correo ni contraseña',
+      nicknameLabel: 'Tu apodo',
+      nicknamePlaceholder: 'Ej. Valen, Leo, Explorador…',
+      defaultNickname: 'Explorador',
+      colorLabel: 'Color de Lazari',
+      colors: {
+        azul: 'Azul',
+        terracota: 'Terracota',
+        dorado: 'Dorado',
+        esmeralda: 'Esmeralda',
+      },
+      continueGoogle: 'Continuar con Google',
+      continueFacebook: 'Continuar con Facebook',
+      comingSoon: 'Próximamente',
+      back: 'Atrás',
+      next: 'Siguiente',
+      skip: 'Saltar',
+      startExploring: 'Empezar aventura',
+      dinoRevealedBadge: '¡Nuevo guía revelado!',
     },
     categories: {
       museo: 'Museo',
@@ -385,6 +442,38 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       subtitle: 'Daily fact with Lazari',
       visitPlace: 'Go visit',
       notNow: 'Not now',
+    },
+    onboarding: {
+      stepCounter: (current, total) => `Step ${current} of ${total}`,
+      step1Title: 'Explore the Sucre map',
+      step1Body:
+        'Discover colonial landmarks and Cal Orck’o with Bolivia-time hours, quick filters, and offline audio stories.',
+      step2Title: 'Capture with your camera',
+      step2Body:
+        'Snap a facade to identify the landmark with local AI or Gemini, or capture offline via GPS proximity.',
+      step3Title: 'Earn EXP & unlock dinosaurs',
+      step3Body:
+        'Evolve Lazari from egg to titan and collect the 3 dinosaur groups confirmed by tracks at Cal Orck’o.',
+      profileTitle: 'Create your explorer profile',
+      profilePrivacy: 'Saved locally on your phone · No email or password',
+      nicknameLabel: 'Your nickname',
+      nicknamePlaceholder: 'e.g. Alex, Sam, Explorer…',
+      defaultNickname: 'Explorer',
+      colorLabel: 'Lazari color',
+      colors: {
+        azul: 'Colonial',
+        terracota: 'Terracotta',
+        dorado: 'Gold',
+        esmeralda: 'Emerald',
+      },
+      continueGoogle: 'Continue with Google',
+      continueFacebook: 'Continue with Facebook',
+      comingSoon: 'Coming soon',
+      back: 'Back',
+      next: 'Next',
+      skip: 'Skip',
+      startExploring: 'Start exploring',
+      dinoRevealedBadge: 'New guide unlocked!',
     },
     categories: {
       museo: 'Museum',

@@ -1,14 +1,10 @@
 import { MapPin, X } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
-import type { I18nDictionary, Lang } from '../i18n/index.ts'
-import { getDailyFactText, type DailyFact } from '../lib/dailyFact.ts'
-import {
-  MOTION_DURATION,
-  MOTION_EASE,
-  REDUCED_MOTION_TRANSITION,
-} from '../lib/motion.ts'
-import type { MascotStage } from '../lib/progress.ts'
+import type { I18nDictionary, Lang } from '../i18n/index.js'
+import { getDailyFactText, type DailyFact } from '../lib/dailyFact.js'
+import type { LazariColorId } from '../lib/profile.js'
+import type { MascotStage } from '../lib/progress.js'
 import { DinoMascot } from './DinoMascot.tsx'
+import { GlassModal } from './GlassModal.tsx'
 import { ImageWithSkeleton } from './ImageWithSkeleton.tsx'
 
 interface DailyFactBannerProps {
@@ -16,6 +12,7 @@ interface DailyFactBannerProps {
   lang: Lang
   t: I18nDictionary
   mascotStage: MascotStage
+  lazariColor?: LazariColorId
   onVisitPlace: (placeId: string) => void
   onDismiss: () => void
 }
@@ -25,36 +22,22 @@ export function DailyFactBanner({
   lang,
   t,
   mascotStage,
+  lazariColor = 'azul',
   onVisitPlace,
   onDismiss,
 }: DailyFactBannerProps) {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="daily-fact-title"
-      className="absolute inset-0 z-40 flex items-start justify-center bg-azul-colonial-oscuro/55 px-3 pt-3"
-      onClick={onDismiss}
-    >
-      <motion.div
-        onClick={(event) => event.stopPropagation()}
-        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -32 }}
-        animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -24 }}
-        transition={
-          prefersReducedMotion
-            ? REDUCED_MOTION_TRANSITION
-            : { duration: MOTION_DURATION.card, ease: MOTION_EASE.enter }
-        }
-        className="w-full max-w-[366px] rounded-3xl border-2 border-dorado bg-blanco-cal-puro p-4 shadow-sheet"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-dorado/70 bg-dorado-suave">
-              <DinoMascot stage={mascotStage} label="Lazari" size="sm" />
-            </div>
+    <GlassModal ariaLabelledBy="daily-fact-title" align="top" onClose={onDismiss}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-dorado/70 bg-dorado-suave">
+            <DinoMascot
+              stage={mascotStage}
+              colorTheme={lazariColor}
+              label="Lazari"
+              size="sm"
+            />
+          </div>
             <div>
               <h2
                 id="daily-fact-title"
@@ -111,7 +94,6 @@ export function DailyFactBanner({
             <span>{t.dailyFact.visitPlace}</span>
           </button>
         </div>
-      </motion.div>
-    </div>
+    </GlassModal>
   )
 }

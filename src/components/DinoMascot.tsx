@@ -1,9 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react'
-import type { MascotStage } from '../lib/progress.ts'
+import { LAZARI_COLOR_PALETTES, type LazariColorId } from '../lib/profile.js'
+import type { MascotStage } from '../lib/progress.js'
 import { MascotMotion } from './motion/MotionPrimitives.tsx'
 
 interface DinoMascotProps {
   stage?: MascotStage
+  colorTheme?: LazariColorId
   label?: string
   levelUpActive?: boolean
   size?: 'xs' | 'sm' | 'md' | 'lg'
@@ -19,12 +21,14 @@ interface DinoMascotProps {
  */
 export function DinoMascot({
   stage = 'cria',
+  colorTheme = 'azul',
   label = 'Lazari',
   levelUpActive = false,
   size = 'lg',
   onLevelUpComplete,
 }: DinoMascotProps) {
   const prefersReducedMotion = useReducedMotion()
+  const palette = LAZARI_COLOR_PALETTES[colorTheme]
   const dimensions =
     size === 'xs'
       ? 'h-8 w-8'
@@ -77,11 +81,11 @@ export function DinoMascot({
               fill="#F3EDE2"
             />
             {/* Manchas en paleta sucrense */}
-            <ellipse cx="48" cy="48" rx="8" ry="6.5" transform="rotate(-18 48 48)" fill="#B5532D" />
-            <circle cx="72" cy="54" r="6" fill="#1F3A5F" />
+            <ellipse cx="48" cy="48" rx="8" ry="6.5" transform="rotate(-18 48 48)" fill={palette.spot} />
+            <circle cx="72" cy="54" r="6" fill={palette.body} />
             <ellipse cx="60" cy="76" rx="9" ry="7" transform="rotate(12 60 76)" fill="#C9A227" />
-            <circle cx="44" cy="73" r="4.5" fill="#1F3A5F" opacity="0.85" />
-            <circle cx="75" cy="79" r="4" fill="#B5532D" opacity="0.85" />
+            <circle cx="44" cy="73" r="4.5" fill={palette.body} opacity="0.85" />
+            <circle cx="75" cy="79" r="4" fill={palette.spot} opacity="0.85" />
             {/* Pequeña grieta simpática superior */}
             <path
               d="M52 33 L58 38 L63 34 L69 39"
@@ -134,21 +138,21 @@ export function DinoMascot({
               cy="78"
               rx="23"
               ry="19"
-              fill="#1F3A5F"
-              stroke="#152945"
+              fill={palette.body}
+              stroke={palette.stroke}
               strokeWidth="2.5"
             />
             {/* Panza blanco cal */}
             <ellipse cx="64" cy="82" rx="14" ry="11" fill="#FAF7F2" />
-            {/* Manchas terracota en el lomo */}
-            <circle cx="46" cy="70" r="4.2" fill="#B5532D" />
+            {/* Manchas en el lomo */}
+            <circle cx="46" cy="70" r="4.2" fill={palette.spot} />
             <circle cx="53" cy="64" r="3" fill="#C9A227" />
 
             {/* Cuello corto de cría */}
             <path
               d="M64 68 C67 54, 70 46, 74 42 C82 46, 82 58, 76 72 Z"
-              fill="#1F3A5F"
-              stroke="#152945"
+              fill={palette.body}
+              stroke={palette.stroke}
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
@@ -158,8 +162,8 @@ export function DinoMascot({
               cy="40"
               rx="17"
               ry="14"
-              fill="#264772"
-              stroke="#152945"
+              fill={palette.head}
+              stroke={palette.stroke}
               strokeWidth="2.5"
             />
             {/* Mejilla cálida */}
@@ -253,21 +257,21 @@ export function DinoMascot({
               cy="76"
               rx="24"
               ry="18"
-              fill="#1F3A5F"
-              stroke="#152945"
+              fill={palette.body}
+              stroke={palette.stroke}
               strokeWidth="2.5"
             />
             <ellipse cx="60" cy="81" rx="14" ry="10" fill="#FAF7F2" />
-            {/* Manchas terracota y oro */}
-            <circle cx="43" cy="70" r="4.5" fill="#B5532D" />
+            {/* Manchas */}
+            <circle cx="43" cy="70" r="4.5" fill={palette.spot} />
             <circle cx="52" cy="64" r="3.5" fill="#C9A227" />
             <circle cx="38" cy="79" r="3" fill="#C9A227" />
 
             {/* Cuello largo elegante */}
             <path
               d="M65 69 C68 50, 72 34, 77 24 C85 26, 86 44, 79 71 Z"
-              fill="#1F3A5F"
-              stroke="#152945"
+              fill={palette.body}
+              stroke={palette.stroke}
               strokeWidth="2.5"
               strokeLinejoin="round"
             />
