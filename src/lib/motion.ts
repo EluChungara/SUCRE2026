@@ -236,11 +236,43 @@ export const mascotVariants: Variants = {
       ease: MOTION_EASE.enter,
     },
   },
+  tremble: {
+    rotate: [0, -4.5, 4.5, -2.5, 2, 0],
+    y: [0, -2, 0],
+    transition: {
+      duration: 0.36,
+      repeat: Infinity,
+      repeatDelay: 1.8,
+      ease: MOTION_EASE.smooth,
+    },
+  },
   reduced: {
     scaleX: 1,
     scaleY: 1,
     y: 0,
+    rotate: 0,
     transition: REDUCED_MOTION_TRANSITION,
+  },
+}
+
+/**
+ * Estampado animado de huella de dinosaurio al capturar un lugar (320 ms).
+ */
+export const footprintStampVariants: Variants = {
+  initial: {
+    opacity: 0,
+    scale: 1.45,
+    rotate: -16,
+  },
+  animate: {
+    opacity: 1,
+    scale: [1.45, 0.92, 1],
+    rotate: [-16, -4, -8],
+    transition: {
+      duration: 0.32,
+      times: [0, 0.65, 1],
+      ease: MOTION_EASE.enter,
+    },
   },
 }
 

@@ -57,9 +57,12 @@ export interface I18nDictionary {
     capturedLabel: string
     pendingLabel: string
     badgesTitle: string
-    badges: Record<BadgeId, { title: string; requirement: string }>
+    badges: Record<BadgeId, { title: string; requirement: string; unlocks: string }>
     badgeUnlocked: string
     badgeLocked: string
+    dinoGuidesTitle: string
+    dinoGuideUnlocked: string
+    dinoGuideLockedHint: (badgeTitle: string) => string
     couponTitle: string
     couponCode: string
     couponDemoText: string
@@ -89,6 +92,7 @@ export interface I18nDictionary {
     title: string
     backLabel: string
     byPlaceTitle: string
+    calOrckoScienceTitle: string
     creditsTitle: string
     credits: {
       osmTitle: string
@@ -147,9 +151,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       bannerTitle: (distanceMeters, placeName) =>
         `Estás a ${distanceMeters} m de ${placeName}`,
       captureButton: 'Capturar',
-      capturedDone: '¡Lugar capturado!',
+      capturedDone: '¡Huella registrada!',
       alreadyCaptured: 'Ya tienes este sello en tu Pasaporte.',
-      levelUpTitle: (level) => `¡Subiste a nivel ${level}!`,
+      levelUpTitle: (level) => `¡Lazari subió a nivel ${level}!`,
       viewPassport: 'Ver Pasaporte',
       dismiss: 'Cerrar aviso de cercanía',
     },
@@ -160,9 +164,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expToNextLevel: (current, target) => `${current} / ${target} EXP`,
       maxLevelReached: 'Nivel máximo alcanzado',
       mascotStages: {
-        cria: 'Cóndor Cría',
-        explorador: 'Cóndor Explorador',
-        guardian: 'Cóndor Guardián',
+        huevo: 'Huevo de Lazari',
+        cria: 'Lazari cría',
+        titan: 'Lazari titán',
       },
       mascotAlt: (stageName) => `Ilustración de tu mascota: ${stageName}`,
       placesGridTitle: (capturedCount, totalCount) =>
@@ -171,26 +175,34 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       pendingLabel: 'Pendiente',
       badgesTitle: 'Medallas',
       badges: {
-        'primer-hallazgo': {
-          title: 'Primer hallazgo',
+        'primera-huella': {
+          title: 'Primera huella',
           requirement: 'Captura 1 lugar',
+          unlocks: 'Desbloquea: Guía Ornitópodo',
         },
         'guardian-de-museos': {
           title: 'Guardián de museos',
           requirement: 'Captura 2 lugares pagados',
+          unlocks: 'Desbloquea: Guía Anquilosaurio',
         },
-        'ruta-completa': {
-          title: 'Ruta completa',
+        'ruta-de-los-dinosaurios': {
+          title: 'Ruta de los dinosaurios',
           requirement: 'Captura los 5 lugares',
+          unlocks: 'Desbloquea: Guía Terópodo',
         },
       },
       badgeUnlocked: 'Desbloqueada',
       badgeLocked: 'Bloqueada',
+      dinoGuidesTitle: "Guías de Cal Orck'o",
+      dinoGuideUnlocked: 'Desbloqueado',
+      dinoGuideLockedHint: (badgeTitle) =>
+        `Se desbloquea con la medalla "${badgeTitle}".`,
       couponTitle: 'Cupón Explorador',
       couponCode: 'SUCRE-NV2',
       couponDemoText: 'Demo: canje en museo o café aliado (fase 2)',
       couponQrLabel: 'Código QR de demostración para canje en fase 2',
-      couponLockedHint: 'Llega al Nivel 2 (200 EXP) para desbloquear tu cupón de demostración.',
+      couponLockedHint:
+        'Llega al Nivel 2 (200 EXP) para desbloquear tu cupón de demostración.',
     },
     placeDetail: {
       backLabel: 'Volver al mapa',
@@ -215,6 +227,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       title: 'Fuentes y agradecimientos',
       backLabel: 'Volver',
       byPlaceTitle: 'Fuentes por lugar',
+      calOrckoScienceTitle: "Ciencia de Cal Orck'o",
       creditsTitle: 'Créditos y tecnología',
       credits: {
         osmTitle: 'OpenStreetMap',
@@ -274,9 +287,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       bannerTitle: (distanceMeters, placeName) =>
         `You are ${distanceMeters} m from ${placeName}`,
       captureButton: 'Capture',
-      capturedDone: 'Place captured!',
+      capturedDone: 'Track stamped!',
       alreadyCaptured: 'You already have this stamp in your Passport.',
-      levelUpTitle: (level) => `You reached Level ${level}!`,
+      levelUpTitle: (level) => `Lazari reached Level ${level}!`,
       viewPassport: 'View Passport',
       dismiss: 'Dismiss proximity notice',
     },
@@ -287,9 +300,9 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       expToNextLevel: (current, target) => `${current} / ${target} EXP`,
       maxLevelReached: 'Max level reached',
       mascotStages: {
-        cria: 'Condor Chick',
-        explorador: 'Explorer Condor',
-        guardian: 'Guardian Condor',
+        huevo: "Lazari's Egg",
+        cria: 'Baby Lazari',
+        titan: 'Titan Lazari',
       },
       mascotAlt: (stageName) => `Illustration of your mascot: ${stageName}`,
       placesGridTitle: (capturedCount, totalCount) =>
@@ -298,26 +311,34 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       pendingLabel: 'Pending',
       badgesTitle: 'Badges',
       badges: {
-        'primer-hallazgo': {
-          title: 'First Discovery',
+        'primera-huella': {
+          title: 'First Track',
           requirement: 'Capture 1 place',
+          unlocks: 'Unlocks: Ornithopod Guide',
         },
         'guardian-de-museos': {
           title: 'Museum Guardian',
           requirement: 'Capture 2 paid places',
+          unlocks: 'Unlocks: Ankylosaur Guide',
         },
-        'ruta-completa': {
-          title: 'Complete Route',
+        'ruta-de-los-dinosaurios': {
+          title: 'Dinosaur Route',
           requirement: 'Capture all 5 places',
+          unlocks: 'Unlocks: Theropod Guide',
         },
       },
       badgeUnlocked: 'Unlocked',
       badgeLocked: 'Locked',
+      dinoGuidesTitle: "Cal Orck'o Guides",
+      dinoGuideUnlocked: 'Unlocked',
+      dinoGuideLockedHint: (badgeTitle) =>
+        `Unlocks with the "${badgeTitle}" badge.`,
       couponTitle: 'Explorer Coupon',
       couponCode: 'SUCRE-LV2',
       couponDemoText: 'Demo: redeem at partner museum or café (phase 2)',
       couponQrLabel: 'Demo QR code for phase 2 redemption',
-      couponLockedHint: 'Reach Level 2 (200 EXP) to unlock your demo reward coupon.',
+      couponLockedHint:
+        'Reach Level 2 (200 EXP) to unlock your demo reward coupon.',
     },
     placeDetail: {
       backLabel: 'Back to map',
@@ -342,6 +363,7 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       title: 'Sources & acknowledgments',
       backLabel: 'Back',
       byPlaceTitle: 'Sources by place',
+      calOrckoScienceTitle: "Science of Cal Orck'o",
       creditsTitle: 'Credits & technology',
       credits: {
         osmTitle: 'OpenStreetMap',

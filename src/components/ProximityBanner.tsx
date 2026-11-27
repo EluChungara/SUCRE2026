@@ -1,8 +1,9 @@
-import { Award, CheckCircle2, Flag, Navigation, Sparkles, X } from 'lucide-react'
+import { Award, Flag, Navigation, Sparkles, X } from 'lucide-react'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
 import type { ProximityMatch } from '../lib/geo.ts'
 import { getMascotStage, type CaptureResult } from '../lib/progress.ts'
-import { CondorMascot } from './CondorMascot.tsx'
+import { AnimatedDinoFootprint } from './DinoFootprint.tsx'
+import { DinoMascot } from './DinoMascot.tsx'
 import {
   CaptureGlow,
   ExpBadgeMotion,
@@ -43,14 +44,14 @@ export function ProximityBanner({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">
             <span
-              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                 justCaptured
-                  ? 'bg-exito text-blanco-cal-puro'
+                  ? 'bg-dorado-suave text-terracota'
                   : 'bg-azul-colonial text-dorado-brillo'
               }`}
             >
               {justCaptured ? (
-                <CheckCircle2 className="h-5 w-5" strokeWidth={2.3} aria-hidden="true" />
+                <AnimatedDinoFootprint className="h-6 w-6 text-terracota" />
               ) : (
                 <Navigation className="h-5 w-5" strokeWidth={2.3} aria-hidden="true" />
               )}
@@ -98,7 +99,7 @@ export function ProximityBanner({
 
         {justCaptured && captureResult?.leveledUp && (
           <div className="mt-3 flex items-center gap-3 rounded-xl border border-dorado/70 bg-dorado-suave px-3 py-2">
-            <CondorMascot
+            <DinoMascot
               stage={getMascotStage(captureResult.newLevel)}
               label={t.passport.mascotAlt(
                 t.passport.mascotStages[getMascotStage(captureResult.newLevel)],

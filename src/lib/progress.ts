@@ -1,8 +1,12 @@
 import { places, type Place } from '../data/places.ts'
+import type { DinoGuideId, LazariStageId } from '../data/dinos.ts'
 
-export type BadgeId = 'primer-hallazgo' | 'guardian-de-museos' | 'ruta-completa'
+export type BadgeId =
+  | 'primera-huella'
+  | 'guardian-de-museos'
+  | 'ruta-de-los-dinosaurios'
 
-export type MascotStage = 'cria' | 'explorador' | 'guardian'
+export type MascotStage = LazariStageId
 
 export interface CapturedPlace {
   id: string
@@ -37,11 +41,17 @@ export interface LevelProgressInfo {
 
 export const PROGRESS_STORAGE_KEY = 'sucrequest:progress'
 
+const BADGE_TO_GUIDE: Readonly<Record<BadgeId, DinoGuideId>> = {
+  'primera-huella': 'ornitopodo',
+  'guardian-de-museos': 'anquilosaurio',
+  'ruta-de-los-dinosaurios': 'teropodo',
+}
+
 /**
  * Reglas de nivel:
- * - Nivel 1: 0 a 199 EXP
- * - Nivel 2: 200 a 499 EXP
- * - Nivel 3: desde 500 EXP
+ * - Nivel 1: 0 a 199 EXP ("Huevo de Lazari")
+ * - Nivel 2: 200 a 499 EXP ("Lazari cría")
+ * - Nivel 3: desde 500 EXP ("Lazari titán")
  */
 export function getLevelFromExp(exp: number): 1 | 2 | 3 {
   if (exp >= 500) {
@@ -55,12 +65,12 @@ export function getLevelFromExp(exp: number): 1 | 2 | 3 {
 
 export function getMascotStage(level: 1 | 2 | 3): MascotStage {
   if (level === 3) {
-    return 'guardian'
+    return 'titan'
   }
   if (level === 2) {
-    return 'explorador'
+    return 'cria'
   }
-  return 'cria'
+  return 'huevo'
 }
 
 export function getLevelProgress(exp: number): LevelProgressInfo {
@@ -102,9 +112,9 @@ export function getLevelProgress(exp: number): LevelProgressInfo {
 
 /**
  * Calcula las medallas desbloqueadas a partir de los lugares capturados:
- * - "primer-hallazgo": al menos 1 lugar
- * - "guardian-de-museos": al menos 2 lugares pagados
- * - "ruta-completa": los 5 lugares capturados
+ * - "primera-huella" (1 lugar) -> desbloquea Ornitópodo
+ * - "guardian-de-museos" (2 lugares pagados) -> desbloquea Anquilosaurio
+ * - "ruta-de-los-dinosaurios" (5 lugares) -> desbloquea Terópodo
  */
 export function computeBadges(
   captured: readonly CapturedPlace[],
@@ -118,7 +128,7 @@ export function computeBadges(
   const badges: BadgeId[] = []
 
   if (validCapturedPlaces.length >= 1) {
-    badges.push('primer-hallazgo')
+    badges.push('primera-huella')
   }
 
   const paidCount = validCapturedPlaces.filter((place) => place.paid).length
@@ -127,10 +137,17 @@ export function computeBadges(
   }
 
   if (validCapturedPlaces.length >= 5) {
-    badges.push('ruta-completa')
+    badges.push('ruta-de-los-dinosaurios')
   }
 
   return badges
+}
+
+/**
+ * Devuelve los IDs de guías de Cal Orck'o desbloqueados por las medallas activas.
+ */
+export function getUnlockedDinoGuides(badges: readonly BadgeId[]): DinoGuideId[] {
+  return badges.map((badge) => BADGE_TO_GUIDE[badge])
 }
 
 function buildProgressState(

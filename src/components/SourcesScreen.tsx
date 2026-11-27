@@ -7,8 +7,10 @@ import {
   Map,
   Sparkles,
 } from 'lucide-react'
+import { calOrckoScienceSources } from '../data/dinos.ts'
 import { places } from '../data/places.ts'
 import type { I18nDictionary, Lang } from '../i18n/index.ts'
+import { DinoFootprint } from './DinoFootprint.tsx'
 
 interface SourcesScreenProps {
   lang: Lang
@@ -75,6 +77,35 @@ export function SourcesScreen({ lang, t, onBack }: SourcesScreenProps) {
                     </li>
                   ))}
                 </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <DinoFootprint className="h-5 w-5 shrink-0 text-terracota" />
+            <h2 className="font-display text-lg font-bold text-texto">
+              {sourcesScreen.calOrckoScienceTitle}
+            </h2>
+          </div>
+
+          <ul className="mt-3 space-y-1.5">
+            {calOrckoScienceSources.map((source) => (
+              <li key={source.url}>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm font-medium text-azul-colonial underline decoration-azul-colonial/40 underline-offset-2 transition-colors duration-150 hover:bg-azul-colonial-suave"
+                >
+                  <span className="break-words">{source.citation[lang]}</span>
+                  <ExternalLink
+                    className="h-4 w-4 shrink-0 text-terracota"
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                  />
+                </a>
               </li>
             ))}
           </ul>

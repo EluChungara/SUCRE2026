@@ -10,7 +10,7 @@ import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
 import { places, type Place } from './data/places.ts'
 import { useLang } from './i18n/index.ts'
-import type { CaptureResult } from './lib/progress.ts'
+import { getMascotStage, type CaptureResult } from './lib/progress.ts'
 import { useProgress } from './lib/useProgress.ts'
 
 function App() {
@@ -91,7 +91,13 @@ function App() {
               </ScreenTransition>
             ) : activeTab === 'guide' ? (
               <ScreenTransition key="guide" className="h-full w-full">
-                <EmptyTabScreen title={t.tabs.guide} />
+                <EmptyTabScreen
+                  title={t.tabs.guide}
+                  mascotStage={getMascotStage(progress.level)}
+                  mascotLabel={t.passport.mascotAlt(
+                    t.passport.mascotStages[getMascotStage(progress.level)],
+                  )}
+                />
               </ScreenTransition>
             ) : (
               <ScreenTransition key="passport" className="h-full w-full">

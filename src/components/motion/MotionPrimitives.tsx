@@ -80,10 +80,10 @@ export function SlideUpCard({
         prefersReducedMotion
           ? REDUCED_MOTION_TRANSITION
           : {
-              duration: MOTION_DURATION.card,
-              delay,
-              ease: MOTION_EASE.enter,
-            }
+            duration: MOTION_DURATION.card,
+            delay,
+            ease: MOTION_EASE.enter,
+          }
       }
     >
       {children}
@@ -167,8 +167,8 @@ export function CaptureGlow({ children, captured, className }: CaptureGlowProps)
 
 interface MascotMotionProps {
   children: ReactNode
-  /** "idle" activa respiración suave; "levelUp" dispara el salto celebratorio (380 ms). */
-  state?: 'idle' | 'levelUp'
+  /** "idle" respira, "tremble" tiembla (huevo) y "levelUp" salta celebrando (380 ms). */
+  state?: 'idle' | 'tremble' | 'levelUp'
   className?: string
   onLevelUpComplete?: () => void
 }

@@ -7,6 +7,7 @@ import {
   getLevelFromExp,
   getLevelProgress,
   getMascotStage,
+  getUnlockedDinoGuides,
   loadProgress,
   saveProgress,
 } from './progress.ts'
@@ -22,7 +23,7 @@ function createMemoryStorage() {
 }
 
 describe('progress.ts', () => {
-  it('calcula los niveles y etapas de la mascota según las reglas de EXP', () => {
+  it('calcula los niveles y etapas de Lazari según las reglas de EXP', () => {
     assert.equal(getLevelFromExp(0), 1)
     assert.equal(getLevelFromExp(199), 1)
     assert.equal(getLevelFromExp(200), 2)
@@ -30,9 +31,9 @@ describe('progress.ts', () => {
     assert.equal(getLevelFromExp(500), 3)
     assert.equal(getLevelFromExp(800), 3)
 
-    assert.equal(getMascotStage(1), 'cria')
-    assert.equal(getMascotStage(2), 'explorador')
-    assert.equal(getMascotStage(3), 'guardian')
+    assert.equal(getMascotStage(1), 'huevo')
+    assert.equal(getMascotStage(2), 'cria')
+    assert.equal(getMascotStage(3), 'titan')
 
     assert.equal(getLevelProgress(100).percent, 50)
     assert.equal(getLevelProgress(350).percent, 50)
@@ -50,7 +51,8 @@ describe('progress.ts', () => {
     assert.equal(first.previousLevel, 1)
     assert.equal(first.newLevel, 2)
     assert.equal(first.leveledUp, true)
-    assert.deepEqual(first.nextState.badges, ['primer-hallazgo'])
+    assert.deepEqual(first.nextState.badges, ['primera-huella'])
+    assert.deepEqual(getUnlockedDinoGuides(first.nextState.badges), ['ornitopodo'])
 
     const second = capturePlace(first.nextState, casa, new Date('2026-11-27T15:05:00Z'))
     assert.equal(second.alreadyCaptured, true)
@@ -60,7 +62,7 @@ describe('progress.ts', () => {
     assert.equal(second.nextState.captured.length, 1)
   })
 
-  it('desbloquea medallas Primer hallazgo, Guardián de museos (2 pagados) y Ruta completa (5 lugares)', () => {
+  it('desbloquea medallas y sus guías de Cal Orck’o (Ornitópodo, Anquilosaurio, Terópodo)', () => {
     const catedral = places.find((p) => p.id === 'catedral-metropolitana')! // gratis (80)
     const recoleta = places.find((p) => p.id === 'mirador-de-la-recoleta')! // gratis (80)
     const casa = places.find((p) => p.id === 'casa-de-la-libertad')! // pagado (200)
@@ -69,40 +71,50 @@ describe('progress.ts', () => {
 
     let state = createInitialProgress()
 
-    // 1er lugar (gratis): Primer hallazgo, 80 EXP, nivel 1
+    // 1er lugar (gratis): Primera huella -> Ornitópodo
     state = capturePlace(state, catedral).nextState
     assert.equal(state.exp, 80)
     assert.equal(state.level, 1)
-    assert.deepEqual(state.badges, ['primer-hallazgo'])
+    assert.deepEqual(state.badges, ['primera-huella'])
+    assert.deepEqual(getUnlockedDinoGuides(state.badges), ['ornitopodo'])
 
-    // 2do lugar (gratis): sigue sin Guardián de museos (0 pagados), 160 EXP, nivel 1
+    // 2do lugar (gratis): 160 EXP, nivel 1, aún 0 pagados
     state = capturePlace(state, recoleta).nextState
     assert.equal(state.exp, 160)
     assert.equal(state.level, 1)
-    assert.deepEqual(state.badges, ['primer-hallazgo'])
+    assert.deepEqual(state.badges, ['primera-huella'])
 
-    // 3er lugar (1er pagado): 360 EXP, nivel 2, aún falta 1 pagado para Guardián de museos
+    // 3er lugar (1er pagado): 360 EXP, nivel 2 (Lazari cría)
     state = capturePlace(state, casa).nextState
     assert.equal(state.exp, 360)
     assert.equal(state.level, 2)
-    assert.deepEqual(state.badges, ['primer-hallazgo'])
+    assert.deepEqual(state.badges, ['primera-huella'])
 
-    // 4to lugar (2do pagado): 560 EXP, nivel 3, desbloquea Guardián de museos
+    // 4to lugar (2do pagado): 560 EXP, nivel 3 (Lazari titán), desbloquea Guardián de museos -> Anquilosaurio
     const fourth = capturePlace(state, sanFelipe)
     state = fourth.nextState
     assert.equal(state.exp, 560)
     assert.equal(state.level, 3)
     assert.equal(fourth.leveledUp, true)
-    assert.deepEqual(state.badges, ['primer-hallazgo', 'guardian-de-museos'])
+    assert.deepEqual(state.badges, ['primera-huella', 'guardian-de-museos'])
+    assert.deepEqual(getUnlockedDinoGuides(state.badges), [
+      'ornitopodo',
+      'anquilosaurio',
+    ])
 
-    // 5to lugar: 760 EXP, desbloquea Ruta completa
+    // 5to lugar: 760 EXP, desbloquea Ruta de los dinosaurios -> Terópodo
     const fifth = capturePlace(state, cretacico)
     state = fifth.nextState
     assert.equal(state.exp, 760)
     assert.deepEqual(state.badges, [
-      'primer-hallazgo',
+      'primera-huella',
       'guardian-de-museos',
-      'ruta-completa',
+      'ruta-de-los-dinosaurios',
+    ])
+    assert.deepEqual(getUnlockedDinoGuides(state.badges), [
+      'ornitopodo',
+      'anquilosaurio',
+      'teropodo',
     ])
   })
 
@@ -119,7 +131,6 @@ describe('progress.ts', () => {
     const loaded = loadProgress(storage)
     assert.deepEqual(loaded, nextState)
 
-    // Storage corrupto devuelve estado inicial limpio
     storage.setItem('sucrequest:progress', '{bad json')
     assert.deepEqual(loadProgress(storage), createInitialProgress())
   })
