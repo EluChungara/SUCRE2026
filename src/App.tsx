@@ -10,6 +10,7 @@ import { MapScreen } from './components/MapScreen.tsx'
 import { OnboardingModal } from './components/OnboardingModal.tsx'
 import { PassportScreen } from './components/PassportScreen.tsx'
 import { PlaceDetail } from './components/PlaceDetail.tsx'
+import { SidebarDrawer } from './components/SidebarNav.tsx'
 import { SourcesScreen } from './components/SourcesScreen.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ScreenTransition } from './components/motion/MotionPrimitives.tsx'
@@ -28,6 +29,7 @@ import {
 import { getMascotStage, type BadgeId, type CaptureResult } from './lib/progress.js'
 import { useOnlineStatus } from './lib/useOnlineStatus.js'
 import { useProgress } from './lib/useProgress.js'
+import { usePwaInstall } from './lib/usePwaInstall.js'
 
 function isEvalRoute(): boolean {
   if (typeof window === 'undefined') {
@@ -42,12 +44,15 @@ function App() {
   const { lang, setLang, t } = useLang()
   const isOnline = useOnlineStatus()
   const { progress, registerCapture } = useProgress()
+  const { canPromptInstall, installed, triggerInstall } = usePwaInstall()
   const [profile, setProfile] = useState<ExplorerProfile>(() =>
     loadExplorerProfile(),
   )
   const [showOnboarding, setShowOnboarding] = useState<boolean>(
     () => !loadExplorerProfile().onboardingDone,
   )
+  const [onboardingStep, setOnboardingStep] = useState<number>(0)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<AppTab>('map')
   const [detailPlaceId, setDetailPlaceId] = useState<string | null>(null)
   const [focusedMapPlaceId, setFocusedMapPlaceId] = useState<string | null>(null)
@@ -140,6 +145,7 @@ function App() {
           onChangeLang={setLang}
           isSourcesOpen={showSources}
           isOnline={isOnline}
+          onOpenMenu={() => setMenuOpen(true)}
           onToggleSources={() => setShowSources((prev) => !prev)}
           onOpenDailyFact={() => setShowDailyFact(true)}
           t={t}
@@ -213,9 +219,48 @@ function App() {
           <ConfettiBurst triggerKey={confettiKey} />
 
           <AnimatePresence>
+            {menuOpen && (
+              <SidebarDrawer
+                lang={lang}
+                onChangeLang={setLang}
+                t={t}
+                profile={profile}
+                progress={progress}
+                activeTab={activeTab}
+                isSourcesOpen={showSources}
+                canInstall={canPromptInstall}
+                installed={installed}
+                onSelectTab={handleSelectTab}
+                onOpenDinos={() => {
+                  handleSelectTab('passport')
+                  window.setTimeout(() => {
+                    document
+                      .getElementById('dinos-cal-orcko-section')
+                      ?.scrollIntoView({ behavior: 'smooth' })
+                  }, 150)
+                }}
+                onOpenDailyFact={() => setShowDailyFact(true)}
+                onOpenSources={() => setShowSources(true)}
+                onOpenHowToPlay={() => {
+                  setOnboardingStep(0)
+                  setShowOnboarding(true)
+                }}
+                onOpenEditProfile={() => {
+                  setOnboardingStep(3)
+                  setShowOnboarding(true)
+                }}
+                onInstallApp={triggerInstall}
+                onClose={() => setMenuOpen(false)}
+              />
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
             {showOnboarding && (
               <OnboardingModal
+                key={`onboard-${onboardingStep}`}
                 initialProfile={profile}
+                initialStep={onboardingStep}
                 t={t}
                 onComplete={handleSaveProfile}
                 onClose={

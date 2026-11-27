@@ -286,7 +286,10 @@ export function PassportScreen({
         </div>
 
         {/* Guías de Cal Orck'o con silueta, barra de progreso y revelado con brillo */}
-        <div className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card">
+        <div
+          id="dinos-cal-orcko-section"
+          className="rounded-[20px] border-2 border-borde-cal bg-blanco-cal-puro p-4 shadow-card"
+        >
           <div className="flex items-center gap-2">
             <DinoFootprint className="h-5 w-5 shrink-0 text-azul-colonial" />
             <h2 className="font-display text-lg font-bold text-texto">

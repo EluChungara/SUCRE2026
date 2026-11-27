@@ -11,6 +11,30 @@ export interface I18nDictionary {
   infoButtonLabel: string
   offlineBadge: string
   dailyFactButtonLabel: string
+  menuButtonLabel: string
+  sidebar: {
+    menuTitle: string
+    closeMenu: string
+    editProfile: string
+    dinosCalOrcko: string
+    dailyFact: string
+    howToPlay: string
+    languageLabel: string
+    installApp: string
+    installedApp: string
+    installManualHint: string
+  }
+  legend: {
+    button: string
+    title: string
+    open: string
+    closed: string
+    noHours: string
+    captured: string
+    free: string
+    paid: string
+    yourLocation: string
+  }
   dailyFact: {
     title: string
     subtitle: string
@@ -200,6 +224,31 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     infoButtonLabel: 'Fuentes y agradecimientos',
     offlineBadge: 'Sin conexión',
     dailyFactButtonLabel: 'Dato histórico del día',
+    menuButtonLabel: 'Abrir menú lateral',
+    sidebar: {
+      menuTitle: 'Menú de SucreQuest',
+      closeMenu: 'Cerrar menú',
+      editProfile: 'Editar perfil',
+      dinosCalOrcko: "Dinosaurios de Cal Orck'o",
+      dailyFact: 'Dato del día',
+      howToPlay: 'Cómo jugar',
+      languageLabel: 'Idioma',
+      installApp: 'Instalar app',
+      installedApp: 'App instalada',
+      installManualHint:
+        'Usa el menú de tu navegador y toca "Añadir a pantalla de inicio" para instalar SucreQuest.',
+    },
+    legend: {
+      button: 'Leyenda',
+      title: 'Leyenda del mapa',
+      open: 'Abierto',
+      closed: 'Cerrado',
+      noHours: 'Sin horario',
+      captured: 'Capturado',
+      free: 'Gratis',
+      paid: 'Pagado (Bs.)',
+      yourLocation: 'Tu ubicación',
+    },
     dailyFact: {
       title: '¿Sabías que…?',
       subtitle: 'Dato del día con Lazari',
@@ -437,6 +486,31 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     infoButtonLabel: 'Sources and credits',
     offlineBadge: 'Offline',
     dailyFactButtonLabel: 'Daily history fact',
+    menuButtonLabel: 'Open side menu',
+    sidebar: {
+      menuTitle: 'SucreQuest menu',
+      closeMenu: 'Close menu',
+      editProfile: 'Edit profile',
+      dinosCalOrcko: "Cal Orck'o Dinosaurs",
+      dailyFact: 'Daily fact',
+      howToPlay: 'How to play',
+      languageLabel: 'Language',
+      installApp: 'Install app',
+      installedApp: 'App installed',
+      installManualHint:
+        'Open your browser menu and choose "Add to Home Screen" to install SucreQuest.',
+    },
+    legend: {
+      button: 'Legend',
+      title: 'Map legend',
+      open: 'Open',
+      closed: 'Closed',
+      noHours: 'No hours',
+      captured: 'Captured',
+      free: 'Free',
+      paid: 'Paid (Bs.)',
+      yourLocation: 'Your location',
+    },
     dailyFact: {
       title: 'Did you know…?',
       subtitle: 'Daily fact with Lazari',

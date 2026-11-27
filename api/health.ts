@@ -28,17 +28,18 @@ export async function GET(): Promise<Response> {
       model,
       contents: 'Responde solo OK',
       config: {
-        maxOutputTokens: 8,
+        maxOutputTokens: 128,
       },
     })
 
     const text = response.text?.trim() ?? ''
+    const hasCandidates = Boolean(response.candidates && response.candidates.length > 0)
     return new Response(
       JSON.stringify({
         hasKey: true,
         model,
         nodeVersion,
-        geminiOk: text.length > 0,
+        geminiOk: text.length > 0 || hasCandidates,
       }),
       {
         status: 200,

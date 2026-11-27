@@ -18,6 +18,7 @@ import { getPlaceOpenStatus, type PlaceOpenStatus } from '../lib/schedule.ts'
 import { CaptureCamera } from './CaptureCamera.tsx'
 import { DinoMascot } from './DinoMascot.tsx'
 import { MapFilters } from './MapFilters.tsx'
+import { MapLegend } from './MapLegend.tsx'
 import { PlaceBottomCard } from './PlaceBottomCard.tsx'
 import { ProximityBanner } from './ProximityBanner.tsx'
 
@@ -128,6 +129,7 @@ export function MapScreen({
   const [captureResult, setCaptureResult] = useState<CaptureResult | null>(null)
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraProximity, setCameraProximity] = useState<ProximityMatch | null>(null)
+  const [legendOpen, setLegendOpen] = useState(false)
   const [now, setNow] = useState<Date>(() => new Date())
 
   const gpsMatch = useProximity(places)
@@ -222,10 +224,15 @@ export function MapScreen({
           />
         </div>
 
-        <div className="px-3">
+        <div className="flex flex-wrap items-start gap-2 px-3">
           <button
             type="button"
             onClick={onOpenPassport}
+            title={
+              levelInfo.nextLevelExp !== null
+                ? t.passport.nextEvolutionChip(missingExp)
+                : t.passport.maxEvolutionChip
+            }
             className="pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-dorado/80 bg-blanco-cal-puro/95 px-3.5 text-xs font-bold tabular-nums text-azul-colonial shadow-card transition-colors duration-150 hover:bg-dorado-suave"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-dorado-texto" strokeWidth={2.4} aria-hidden="true" />
@@ -235,6 +242,12 @@ export function MapScreen({
                 : t.passport.maxEvolutionChip}
             </span>
           </button>
+
+          <MapLegend
+            open={legendOpen}
+            onToggle={() => setLegendOpen((prev) => !prev)}
+            t={t}
+          />
         </div>
 
         {filteredPlaces.length === 0 && (
