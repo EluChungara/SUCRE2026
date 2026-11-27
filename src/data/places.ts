@@ -3,10 +3,15 @@ export type PlaceCategory = 'museo' | 'templo' | 'mirador'
 export interface PlaceHours {
   /** Días de la semana según JS: 0 = domingo, 1 = lunes ... 6 = sábado. */
   days: number[]
-  /** Hora de apertura en formato "HH:MM" o "POR VERIFICAR". */
+  /** Hora de apertura en formato "HH:MM". */
   open: string
-  /** Hora de cierre en formato "HH:MM" (hasta "24:00") o "POR VERIFICAR". */
+  /** Hora de cierre en formato "HH:MM" (hasta "24:00"). */
   close: string
+}
+
+export interface PlaceSource {
+  title: string
+  url: string
 }
 
 export interface PlaceLocaleContent {
@@ -29,11 +34,11 @@ export interface Place {
   lng: number
   category: PlaceCategory
   paid: boolean
-  priceBs: number | null
+  priceBs?: number
   exp: number
-  hours: PlaceHours[]
-  howToGet: string
-  source: string
+  hours?: PlaceHours[]
+  howToGet?: string
+  sources: PlaceSource[]
   verifiedBy: string
   content: PlaceContent
 }
@@ -45,14 +50,33 @@ export const places: readonly Place[] = [
     lng: -65.260385,
     category: 'museo',
     paid: true,
-    priceBs: null,
+    priceBs: 15,
     exp: 200,
-    hours: [{ days: [], open: 'POR VERIFICAR', close: 'POR VERIFICAR' }],
+    hours: [
+      { days: [1, 2, 3, 4, 5, 6], open: '08:30', close: '12:30' },
+      { days: [1, 2, 3, 4, 5, 6], open: '14:30', close: '18:30' },
+    ],
     howToGet:
-      'Plaza 25 de Mayo N.º 11 (costado norte), centro histórico de Sucre. Acceso a pie desde la plaza principal. Líneas de micro: POR VERIFICAR.',
-    source:
-      'Fundación Cultural del Banco Central de Bolivia (FCBCB) y Wikipedia; horarios y tarifas vigentes POR VERIFICAR en boletería.',
-    verifiedBy: 'POR VERIFICAR',
+      'Plaza 25 de Mayo N.º 11 (costado norte), centro histórico de Sucre. Acceso a pie desde la plaza principal.',
+    sources: [
+      {
+        title: 'Trip.com — House of Liberty Museum (Casa de la Libertad)',
+        url: 'https://au.trip.com/travel-guide/santa-cruz/house-of-liberty-museum-casa-de-la-libertad-23510019/',
+      },
+      {
+        title: 'Audiala — Guía de Sucre, Bolivia',
+        url: 'https://audiala.com/es/bolivia/sucre',
+      },
+      {
+        title: 'Fundación Cultural del Banco Central de Bolivia (FCBCB)',
+        url: 'https://www.fundacionculturalbcb.gob.bo/',
+      },
+      {
+        title: 'Wikipedia — Casa de la Libertad',
+        url: 'https://es.wikipedia.org/wiki/Casa_de_la_Libertad',
+      },
+    ],
+    verifiedBy: 'Equipo SucreQuest (27/11/2026)',
     content: {
       es: {
         name: 'Casa de la Libertad',
@@ -98,12 +122,19 @@ export const places: readonly Place[] = [
     paid: false,
     priceBs: 0,
     exp: 80,
-    hours: [{ days: [], open: 'POR VERIFICAR', close: 'POR VERIFICAR' }],
     howToGet:
-      'Plaza 25 de Mayo (costado sur), centro histórico de Sucre. Acceso a pie desde la plaza principal. Líneas de micro: POR VERIFICAR.',
-    source:
-      'Wikipedia y archivos patrimoniales de Sucre; horarios de culto y tarifas del Museo Catedralicio POR VERIFICAR.',
-    verifiedBy: 'POR VERIFICAR',
+      'Plaza 25 de Mayo (costado sur), centro histórico de Sucre. Acceso a pie desde la plaza principal.',
+    sources: [
+      {
+        title: 'Wanderlog — Museo de la Catedral de Sucre',
+        url: 'https://wanderlog.com/place/details/7374166/museo-de-la-catedral-de-sucre',
+      },
+      {
+        title: 'Wikipedia — Catedral metropolitana de Sucre',
+        url: 'https://es.wikipedia.org/wiki/Catedral_metropolitana_de_Sucre',
+      },
+    ],
+    verifiedBy: 'Equipo SucreQuest (27/11/2026)',
     content: {
       es: {
         name: 'Catedral Metropolitana',
@@ -145,14 +176,26 @@ export const places: readonly Place[] = [
     lng: -65.26113,
     category: 'templo',
     paid: true,
-    priceBs: null,
+    priceBs: 15,
     exp: 200,
-    hours: [{ days: [], open: 'POR VERIFICAR', close: 'POR VERIFICAR' }],
+    hours: [{ days: [1, 2, 3, 4, 5, 6], open: '14:30', close: '18:00' }],
     howToGet:
-      'Calle Nicolás Ortiz N.º 165, a pocas cuadras de la Plaza 25 de Mayo, centro histórico de Sucre. Acceso a pie desde el centro. Líneas de micro: POR VERIFICAR.',
-    source:
-      'Wikipedia y reseñas patrimoniales de Sucre; horarios escolares de visita y tarifa vigente POR VERIFICAR en el ingreso.',
-    verifiedBy: 'POR VERIFICAR',
+      'Calle Nicolás Ortiz N.º 165, a pocas cuadras de la Plaza 25 de Mayo, centro histórico de Sucre. Acceso a pie desde el centro.',
+    sources: [
+      {
+        title: 'Lonely Planet — Convento de San Felipe Neri',
+        url: 'https://www.lonelyplanet.fr/poi/convento-de-san-felipe-neri',
+      },
+      {
+        title: 'Trip.com — Church of San Felipe Neri',
+        url: 'https://www.trip.com/travel-guide/city/church-of-san-felipe-neri-23510022/',
+      },
+      {
+        title: 'Wikipedia — Convento de San Felipe Neri (Sucre)',
+        url: 'https://es.wikipedia.org/wiki/Convento_de_San_Felipe_Neri_(Sucre)',
+      },
+    ],
+    verifiedBy: 'Equipo SucreQuest (27/11/2026)',
     content: {
       es: {
         name: 'Convento San Felipe Neri',
@@ -198,10 +241,18 @@ export const places: readonly Place[] = [
     exp: 80,
     hours: [{ days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '24:00' }],
     howToGet:
-      'Plaza Pedro Anzúrez (La Recoleta), a las faldas del cerro Churuquella. Acceso a pie subiendo desde el centro histórico. Líneas de micro: POR VERIFICAR.',
-    source:
-      'Wikipedia (Convento de La Recoleta, Sucre); plaza y mirador público de acceso libre 24 horas (horarios del museo interno POR VERIFICAR).',
-    verifiedBy: 'POR VERIFICAR',
+      'Plaza Pedro Anzúrez (La Recoleta), a las faldas del cerro Churuquella. Acceso a pie subiendo desde el centro histórico.',
+    sources: [
+      {
+        title: 'Gobierno Autónomo Municipal de Sucre — Guía Turística (PDF)',
+        url: 'https://sucre.bo/wp-content/uploads/2024/04/GUIA-TURISTICA.pdf',
+      },
+      {
+        title: 'Wikipedia — Convento de La Recoleta (Sucre)',
+        url: 'https://es.wikipedia.org/wiki/Convento_de_La_Recoleta_(Sucre)',
+      },
+    ],
+    verifiedBy: 'Equipo SucreQuest (27/11/2026)',
     content: {
       es: {
         name: 'Mirador de La Recoleta',
@@ -245,14 +296,25 @@ export const places: readonly Place[] = [
     lng: -65.236111,
     category: 'museo',
     paid: true,
-    priceBs: null,
+    priceBs: 10,
     exp: 200,
-    hours: [{ days: [], open: 'POR VERIFICAR', close: 'POR VERIFICAR' }],
     howToGet:
-      'A aprox. 5 km al norte del centro de Sucre, zona de la cantera FANCESA (carretera hacia Cochabamba). Acceso en taxi o transporte turístico desde Plaza 25 de Mayo; líneas de micro y horarios de bus: POR VERIFICAR.',
-    source:
-      'Parque Cretácico Sucre (parquecretacicosucre.com) y Wikipedia (Cal Orck’o); horarios y tarifas vigentes POR VERIFICAR antes de visitar.',
-    verifiedBy: 'POR VERIFICAR',
+      'A aprox. 5 km al norte del centro de Sucre, zona de la cantera FANCESA (carretera hacia Cochabamba).',
+    sources: [
+      {
+        title: 'Correo del Sur — Implementan realidad virtual en el Cretácico',
+        url: 'https://correodelsur.com/local/20200219/implementan-realidad-virtual-en-el-cretacico.html',
+      },
+      {
+        title: 'Lonely Planet — Parque Cretácico Cal Orck’o',
+        url: 'https://www.lonelyplanet.com/bolivia/sucre/attractions/parque-cretacico-cal-orcko/a/poi-sig/458529/363145',
+      },
+      {
+        title: 'Wikipedia — Cal Orck’o',
+        url: 'https://es.wikipedia.org/wiki/Cal_Orck%27o',
+      },
+    ],
+    verifiedBy: 'Equipo SucreQuest (27/11/2026)',
     content: {
       es: {
         name: "Parque Cretácico Cal Orck'o",

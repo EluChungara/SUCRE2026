@@ -8,7 +8,7 @@ import { SlideUpCard } from './motion/MotionPrimitives.tsx'
 
 interface PlaceBottomCardProps {
   place: Place
-  status: PlaceOpenStatus
+  status: PlaceOpenStatus | null
   lang: Lang
   t: I18nDictionary
   onClose: () => void
@@ -26,9 +26,9 @@ export function PlaceBottomCard({
 
   const priceText = !place.paid
     ? t.placeCard.freePrice
-    : place.priceBs !== null
+    : place.priceBs !== undefined
       ? t.placeCard.priceBs(place.priceBs)
-      : t.placeCard.priceUnverified
+      : null
 
   const noticeText =
     noticeAction === 'story'
@@ -59,12 +59,14 @@ export function PlaceBottomCard({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <PlaceStatusBadge status={status} t={t} />
+        {status && <PlaceStatusBadge status={status} t={t} />}
 
-        <span className="inline-flex items-center gap-1 rounded-full border border-borde-cal bg-blanco-cal px-3 py-1 text-xs font-semibold text-texto">
-          <Ticket className="h-3.5 w-3.5 text-azul-colonial" strokeWidth={2.2} aria-hidden="true" />
-          <span>{priceText}</span>
-        </span>
+        {priceText && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-borde-cal bg-blanco-cal px-3 py-1 text-xs font-semibold text-texto">
+            <Ticket className="h-3.5 w-3.5 text-azul-colonial" strokeWidth={2.2} aria-hidden="true" />
+            <span>{priceText}</span>
+          </span>
+        )}
 
         <span className="inline-flex items-center gap-1 rounded-full border border-dorado/60 bg-dorado-suave px-3 py-1 text-xs font-bold tabular-nums text-dorado-texto">
           <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />

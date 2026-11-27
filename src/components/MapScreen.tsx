@@ -13,8 +13,10 @@ import { PlaceBottomCard } from './PlaceBottomCard.tsx'
 const PLAZA_25_DE_MAYO: [number, number] = [-19.0476, -65.2596]
 const INITIAL_ZOOM = 15
 
+type MarkerTone = PlaceOpenStatus | 'neutral'
+
 const MARKER_STYLES: Readonly<
-  Record<PlaceOpenStatus, { bg: string; ring: string; symbolSvg: string }>
+  Record<MarkerTone, { bg: string; ring: string; symbolSvg: string }>
 > = {
   open: {
     bg: '#1E6F43',
@@ -28,16 +30,16 @@ const MARKER_STYLES: Readonly<
     symbolSvg:
       '<path d="M15.4 8.6 14.3 7.5 11.5 10.3 8.7 7.5 7.6 8.6l2.8 2.8-2.8 2.8 1.1 1.1 2.8-2.8 2.8 2.8 1.1-1.1-2.8-2.8z" fill="#FFFFFF"/>',
   },
-  unverified: {
-    bg: '#9A5B00',
+  neutral: {
+    bg: '#1F3A5F',
     ring: '#F2C94C',
-    symbolSvg:
-      '<circle cx="11.5" cy="11.5" r="1.2" fill="#FFFFFF" transform="translate(0 3.5)"/><rect x="10.6" y="7" width="1.8" height="5.4" rx="0.9" fill="#FFFFFF"/>',
+    symbolSvg: '<circle cx="11.5" cy="11.5" r="3.2" fill="#FFFFFF"/>',
   },
 }
 
-function createPlaceMarkerIcon(status: PlaceOpenStatus, isSelected: boolean) {
-  const style = MARKER_STYLES[status]
+function createPlaceMarkerIcon(status: PlaceOpenStatus | null, isSelected: boolean) {
+  const tone: MarkerTone = status ?? 'neutral'
+  const style = MARKER_STYLES[tone]
   const outerRing = isSelected
     ? 'box-shadow: 0 0 0 3px #1F3A5F, 0 6px 14px rgba(21, 41, 69, 0.38);'
     : 'box-shadow: 0 4px 10px rgba(21, 41, 69, 0.3);'
@@ -139,14 +141,14 @@ export function MapScreen({ lang, t }: MapScreenProps) {
             const status = getPlaceOpenStatus(place, now)
             const isSelected = selectedPlace?.id === place.id
             const placeName = place.content[lang].name
-            const statusText = t.status[status]
+            const markerLabel = status ? `${placeName} — ${t.status[status]}` : placeName
 
             return (
               <Marker
-                key={`${place.id}-${status}-${isSelected ? 'selected' : 'idle'}`}
+                key={`${place.id}-${status ?? 'none'}-${isSelected ? 'selected' : 'idle'}`}
                 position={[place.lat, place.lng]}
-                title={`${placeName} — ${statusText}`}
-                alt={`${placeName} — ${statusText}`}
+                title={markerLabel}
+                alt={markerLabel}
                 icon={createPlaceMarkerIcon(status, isSelected)}
                 eventHandlers={{
                   click: () => setSelectedPlaceId(place.id),

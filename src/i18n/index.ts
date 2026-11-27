@@ -5,6 +5,7 @@ export type Lang = 'es' | 'en'
 export interface I18nDictionary {
   appName: string
   languageSwitcherLabel: string
+  infoButtonLabel: string
   tabs: {
     navLabel: string
     map: string
@@ -22,13 +23,11 @@ export interface I18nDictionary {
   status: {
     open: string
     closed: string
-    unverified: string
   }
   placeCard: {
     close: string
     freePrice: string
     priceBs: (amount: number) => string
-    priceUnverified: string
     expLabel: (exp: number) => string
     viewStory: string
     capture: string
@@ -39,12 +38,32 @@ export interface I18nDictionary {
     regionLabel: string
     markerHint: string
   }
+  sourcesScreen: {
+    title: string
+    backLabel: string
+    byPlaceTitle: string
+    creditsTitle: string
+    credits: {
+      osmTitle: string
+      osmText: string
+      geminiTitle: string
+      geminiText: string
+      teachableTitle: string
+      teachableText: string
+      photosTitle: string
+      photosText: string
+    }
+    confirmationTitle: string
+    confirmationBody: string
+    disclaimerNote: string
+  }
 }
 
 export const translations: Readonly<Record<Lang, I18nDictionary>> = {
   es: {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Seleccionar idioma',
+    infoButtonLabel: 'Fuentes y agradecimientos',
     tabs: {
       navLabel: 'Navegación principal',
       map: 'Mapa',
@@ -62,13 +81,11 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     status: {
       open: 'Abierto ahora',
       closed: 'Cerrado',
-      unverified: 'Horario por verificar',
     },
     placeCard: {
       close: 'Cerrar ficha del lugar',
       freePrice: 'Gratis',
       priceBs: (amount) => `Bs. ${amount}`,
-      priceUnverified: 'Precio por verificar',
       expLabel: (exp) => `+${exp} EXP`,
       viewStory: 'Ver historia',
       capture: 'Capturar',
@@ -79,10 +96,33 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
       regionLabel: 'Mapa patrimonial de Sucre',
       markerHint: 'Toca un marcador para ver los detalles',
     },
+    sourcesScreen: {
+      title: 'Fuentes y agradecimientos',
+      backLabel: 'Volver',
+      byPlaceTitle: 'Fuentes por lugar',
+      creditsTitle: 'Créditos y tecnología',
+      credits: {
+        osmTitle: 'OpenStreetMap',
+        osmText: '© colaboradores de OpenStreetMap — cartografía base del mapa interactivo.',
+        geminiTitle: 'Google Gemini',
+        geminiText: 'Asistencia de inteligencia artificial para experiencias educativas.',
+        teachableTitle: 'Teachable Machine',
+        teachableText: 'Entrenamiento de modelos de reconocimiento visual para capturas.',
+        photosTitle: 'Fotografías',
+        photosText:
+          'Agradecimiento a los autores y repositorios abiertos de las fotografías utilizadas en SucreQuest.',
+      },
+      confirmationTitle: 'Datos en proceso de confirmación',
+      confirmationBody:
+        'Días de atención de la Casa de la Libertad, horario del Parque Cretácico, horario del Museo de la Catedral y líneas de micro hacia cada lugar. Estamos confirmando estos datos directamente con cada institución.',
+      disclaimerNote:
+        'Horarios y precios de referencia; pueden cambiar. Datos revisados por el equipo SucreQuest el 27/11/2026.',
+    },
   },
   en: {
     appName: 'SucreQuest',
     languageSwitcherLabel: 'Select language',
+    infoButtonLabel: 'Sources and credits',
     tabs: {
       navLabel: 'Main navigation',
       map: 'Map',
@@ -100,13 +140,11 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     status: {
       open: 'Open now',
       closed: 'Closed',
-      unverified: 'Hours to verify',
     },
     placeCard: {
       close: 'Close place details',
       freePrice: 'Free',
       priceBs: (amount) => `Bs. ${amount}`,
-      priceUnverified: 'Price to verify',
       expLabel: (exp) => `+${exp} EXP`,
       viewStory: 'View story',
       capture: 'Capture',
@@ -116,6 +154,28 @@ export const translations: Readonly<Record<Lang, I18nDictionary>> = {
     map: {
       regionLabel: 'Sucre heritage map',
       markerHint: 'Tap a marker to inspect details',
+    },
+    sourcesScreen: {
+      title: 'Sources & acknowledgments',
+      backLabel: 'Back',
+      byPlaceTitle: 'Sources by place',
+      creditsTitle: 'Credits & technology',
+      credits: {
+        osmTitle: 'OpenStreetMap',
+        osmText: '© OpenStreetMap contributors — base map tiles for the interactive map.',
+        geminiTitle: 'Google Gemini',
+        geminiText: 'AI assistance powering interactive educational features.',
+        teachableTitle: 'Teachable Machine',
+        teachableText: 'Visual recognition model training for heritage captures.',
+        photosTitle: 'Photographs',
+        photosText:
+          'Thanks to the photographers and open repositories of the images used in SucreQuest.',
+      },
+      confirmationTitle: 'Data under confirmation',
+      confirmationBody:
+        'Operating days of the House of Liberty, opening hours of the Cretaceous Park, opening hours of the Cathedral Museum, and local bus (micro) routes to each place. We are confirming these details directly with each institution.',
+      disclaimerNote:
+        'Reference hours and prices; subject to change. Data reviewed by the SucreQuest team on 27/11/2026.',
     },
   },
 }

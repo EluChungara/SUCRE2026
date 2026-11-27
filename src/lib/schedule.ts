@@ -2,7 +2,7 @@ import type { Place, PlaceHours } from '../data/places.ts'
 
 export const BOLIVIA_TIME_ZONE = 'America/La_Paz'
 
-export type PlaceOpenStatus = 'open' | 'closed' | 'unverified'
+export type PlaceOpenStatus = 'open' | 'closed'
 
 const WEEKDAY_MAP: Readonly<Record<string, number>> = {
   Sun: 0,
@@ -84,10 +84,10 @@ function getBoliviaDayAndMinutes(date: Date): { day: number; minutes: number } |
 }
 
 /**
- * Indica si un lugar tiene al menos un bloque horario verificado (días y HH:MM válidos).
+ * Indica si un lugar cuenta con al menos un bloque horario definido y válido.
  */
-export function hasVerifiedHours(place: Place): boolean {
-  return place.hours.some(isValidScheduleSlot)
+export function hasSchedule(place: Place): boolean {
+  return Boolean(place.hours && place.hours.some(isValidScheduleSlot))
 }
 
 /**
@@ -96,9 +96,13 @@ export function hasVerifiedHours(place: Place): boolean {
  *
  * - El inicio (`open`) es inclusivo y el cierre (`close`) es exclusivo.
  * - Acepta `"24:00"` como cierre para espacios abiertos todo el día.
- * - Horarios vacíos o marcados como `"POR VERIFICAR"` devuelven `false`.
+ * - Si el lugar no tiene horarios definidos, devuelve `false`.
  */
 export function isOpenNow(place: Place, date: Date = new Date()): boolean {
+  if (!place.hours || place.hours.length === 0) {
+    return false
+  }
+
   const current = getBoliviaDayAndMinutes(date)
   if (!current) {
     return false
@@ -121,14 +125,15 @@ export function isOpenNow(place: Place, date: Date = new Date()): boolean {
 }
 
 /**
- * Clasifica el estado de apertura en 3 tipos:
- * - `"open"`: abierto ahora según la hora de Bolivia.
- * - `"closed"`: tiene horario verificado y está cerrado en este momento.
- * - `"unverified"`: horario marcado como `"POR VERIFICAR"` o sin bloques válidos.
+ * Devuelve el estado de apertura (`"open"` | `"closed"`) si el lugar tiene
+ * horario definido, o `null` cuando no existe horario registrado.
  */
-export function getPlaceOpenStatus(place: Place, date: Date = new Date()): PlaceOpenStatus {
-  if (!hasVerifiedHours(place)) {
-    return 'unverified'
+export function getPlaceOpenStatus(
+  place: Place,
+  date: Date = new Date(),
+): PlaceOpenStatus | null {
+  if (!hasSchedule(place)) {
+    return null
   }
 
   return isOpenNow(place, date) ? 'open' : 'closed'
